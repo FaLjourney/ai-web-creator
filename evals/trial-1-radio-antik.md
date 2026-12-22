@@ -28,6 +28,6 @@
 - Plugin changes caused by this trial: starter check-site now resolves the
   actual og:image filename instead of hardcoding og.png (trial used og.jpg
   for size and got a false warning).
-- Naufal final verdict: pending.
+- Naufal final verdict: "Uji 1 lolos, lanjut uji 2 subjek alat" (2026-12-23).
 - Not checked: physical phone gestures, real consultation channel (none
   exists; fictional trial), install path of the plugin itself.

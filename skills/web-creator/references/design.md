@@ -31,6 +31,21 @@ around them.
 
 ## Choosing fonts
 
+Categories carry meaning before any specific family does. Pick the
+category from the subject, then the family inside it:
+
+- Serif (transitional/old-style): editorial, literary, heritage, unhurried.
+  Modern/Didone serif: fashion, luxury, sharp contrast.
+- Slab serif: mechanical, engraved, printed labels, sturdy craft.
+- Sans, humanist: warm, public, readable. Geometric: constructed,
+  technological, playful. Grotesque/neo-grotesque: neutral, corporate,
+  instrument-like.
+- Mono: code, measurements, technical labels, instruments — a role, not a
+  decoration for every eyebrow.
+- Display/condensed/poster: one loud moment only, never body text.
+- Script/handwriting: personal, signed, intimate; illegible at length and
+  the fastest route to costume when the subject is not actually personal.
+
 1. Read the subject's temperature and artefacts first: signage, labels,
    instruments, era, density. State the pairing reason in one sentence
    ("mechanical, engraved, quiet" / "warm editorial, unhurried").
