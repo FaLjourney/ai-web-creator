@@ -1,0 +1,114 @@
+<script lang="ts">
+	let { data, form } = $props();
+</script>
+
+<main id="main" class="dash">
+	<header>
+		<div>
+			<h1>Dashboard</h1>
+			<p class="muted">Masuk sebagai {data.email}. Catatan di bawah hanya milikmu.</p>
+		</div>
+		<form method="POST" action="?/signout"><button class="ghost" type="submit">Keluar</button></form>
+	</header>
+
+	{#if data.loadError}
+		<p role="alert">Data belum bisa dimuat: {data.loadError}. Sudah menjalankan migrasi SQL?</p>
+	{/if}
+	{#if form?.message}<p role="status">{form.message}</p>{/if}
+
+	<form method="POST" action="?/add" class="add">
+		<label>Judul <input name="title" required /></label>
+		<label>Isi <textarea name="body" rows="3"></textarea></label>
+		<button type="submit">Tambah catatan</button>
+	</form>
+
+	<ul class="notes">
+		{#each data.notes as note (note.id)}
+			<li>
+				<div>
+					<h2>{note.title}</h2>
+					{#if note.body}<p>{note.body}</p>{/if}
+				</div>
+				<form method="POST" action="?/remove">
+					<input type="hidden" name="id" value={note.id} />
+					<button class="ghost" type="submit">Hapus</button>
+				</form>
+			</li>
+		{:else}
+			<li><p class="muted">Belum ada catatan.</p></li>
+		{/each}
+	</ul>
+</main>
+
+<style>
+	.dash {
+		max-width: 52rem;
+		margin-inline: auto;
+		padding: 3rem 1.25rem var(--space-section);
+	}
+	header {
+		display: flex;
+		justify-content: space-between;
+		align-items: start;
+		gap: 1rem;
+	}
+	h1 {
+		margin: 0 0 0.4rem;
+		font-family: var(--font-display);
+	}
+	.muted {
+		color: var(--muted);
+	}
+	.add {
+		display: grid;
+		gap: 0.9rem;
+		margin: 2rem 0;
+	}
+	label {
+		display: grid;
+		gap: 0.35rem;
+	}
+	input,
+	textarea {
+		font: inherit;
+		padding: 0.7rem;
+		border: 1px solid var(--border);
+		border-radius: 0.35rem;
+	}
+	button {
+		font: inherit;
+		font-weight: 600;
+		padding: 0.75rem 1.2rem;
+		border-radius: 0.35rem;
+		border: 0;
+		background: var(--accent);
+		color: var(--on-accent);
+		cursor: pointer;
+		justify-self: start;
+	}
+	.ghost {
+		background: none;
+		color: var(--text);
+		border: 1px solid var(--border);
+	}
+	.notes {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.notes li {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		border-top: 1px solid var(--border);
+		padding: 1rem 0;
+	}
+	.notes h2 {
+		margin: 0 0 0.3rem;
+		font-size: 1.1rem;
+	}
+	.notes p {
+		margin: 0;
+		color: var(--muted);
+	}
+</style>

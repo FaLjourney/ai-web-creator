@@ -1,0 +1,42 @@
+import { fail, redirect } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({ locals }) => {
+	const { user } = await locals.safeGetSession();
+	if (!user) redirect(303, '/login');
+	const { data: notes, error } = await locals.supabase
+		.from('notes')
+		.select('id, title, body, created_at')
+		.order('created_at', { ascending: false });
+	return { email: user.email, notes: notes ?? [], loadError: error?.message ?? null };
+};
+
+export const actions: Actions = {
+	add: async ({ request, locals }) => {
+		const { user } = await locals.safeGetSession();
+		if (!user) redirect(303, '/login');
+		const form = await request.formData();
+		const title = String(form.get('title') ?? '').trim();
+		const body = String(form.get('body') ?? '').trim();
+		if (!title) return fail(400, { message: 'Judul wajib diisi.' });
+		const { error } = await locals.supabase
+			.from('notes')
+			.insert({ user_id: user.id, title, body });
+		if (error) return fail(400, { message: error.message });
+		return { message: 'Catatan ditambah.' };
+	},
+	remove: async ({ request, locals }) => {
+		const { user } = await locals.safeGetSession();
+		if (!user) redirect(303, '/login');
+		const form = await request.formData();
+		const id = String(form.get('id') ?? '');
+		// RLS also restricts this to the owner's rows; the eq is belt and braces.
+		const { error } = await locals.supabase.from('notes').delete().eq('id', id).eq('user_id', user.id);
+		if (error) return fail(400, { message: error.message });
+		return { message: 'Catatan dihapus.' };
+	},
+	signout: async ({ locals }) => {
+		await locals.supabase.auth.signOut();
+		redirect(303, '/');
+	}
+};

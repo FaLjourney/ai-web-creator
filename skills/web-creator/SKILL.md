@@ -1,6 +1,6 @@
 ---
 name: web-creator
-description: Build a complete website from a short brief to a deployed preview, then to production only with the user's approval. Use whenever the user asks to make, build, create, or design a website, landing page, company/product/portfolio site, or web tool page — in English or Indonesian ("buatkan website", "buat landing page", "bikin situs") — even if they give only one sentence of intent. Covers brief, subject material, design direction, copy, build on the bundled starter, full visual check at phone/tablet/desktop widths, and deploy. Not for e-commerce checkout, auth systems, complex dashboards, or CMS builds in v1; say so and scope down instead of improvising them.
+description: Build a complete website from a short brief to a deployed preview, then to production only with the user's approval. Use whenever the user asks to make, build, create, or design a website, landing page, company/product/portfolio site, or web tool page — in English or Indonesian ("buatkan website", "buat landing page", "bikin situs") — even if they give only one sentence of intent. Covers brief, subject material, design direction, copy, build on the bundled starter, full visual check at phone/tablet/desktop widths, and deploy. For accounts, databases, dashboards, CMS, or checkout, follow the Supabase backend reference and its security gates instead of improvising.
 ---
 
 # Web Creator
@@ -135,11 +135,14 @@ URL renders the checked version, and present: preview URL, screenshots at
 the four widths, direction note, missing facts, unchecked items. Wait for
 the user's verdict. Production deploy only after they approve.
 
-## Scope limits (v1)
+## Scope limits
 
-In: marketing/company/product/portfolio/tool pages, one language or
-ID/EN, static or lightly interactive, forms that hand off to email/WhatsApp
-links the user supplied.
-Out: checkout/payments, accounts/auth, complex dashboards, CMS, databases.
-If the brief needs those, build the in-scope site, name the out-of-scope
-part plainly, and let the user decide the next step.
+In (v1, proven): marketing/company/product/portfolio/tool pages, one
+language or ID/EN, static or lightly interactive, forms that hand off to
+email/WhatsApp links the user supplied.
+In (app stages, read `references/backend-supabase.md` first): database,
+accounts/auth, and dashboard on the Supabase starter-app; CMS and
+checkout follow as separate proven stages, payments in test mode until
+the user explicitly approves live charges. Never improvise a backend
+outside that reference's gates: RLS on every table, secrets never in
+repo or chat, two-user proof before claiming isolation.
