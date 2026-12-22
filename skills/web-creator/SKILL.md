@@ -28,6 +28,13 @@ the decision is a costume — redo it.
    no fake testimonials, numbers, logos, prices, or contact details.
 5. **Evidence in the report.** Finish with screenshots, the preview URL,
    what was checked, and what was not checked. No numeric quality scores.
+6. **Agent budget.** Default team is two: you, the owner-builder, plus one
+   fresh subagent that only audits (see `references/slop-audit.md`).
+   Specialist subagents (anatomy figure, shader moment, 3D asset) are
+   added only when the direction calls for that moment, one at a time.
+   Never split building one site across many agents — parallel agents are
+   for independent audits of separate surfaces, and their findings return
+   to you to merge. More agents is not more quality; it is more handoffs.
 
 ## 1. Brief
 
