@@ -33,6 +33,22 @@ Repair means finding which layer failed and redoing that layer.
 4. **Copy read-aloud**: every claim sourced, every heading specific.
    Run a humanizer pass if available.
 
+## Independent audit (fresh agent)
+
+The builder grading its own render is biased; a documented case had a
+builder self-audit claim no critical issues while an independent audit
+found 2 critical and 8 important ones. When the harness supports
+subagents, spawn a fresh one for the audit with only: the brief, the
+direction note, the material, and the screenshots (or preview URL). Do
+not give it the builder's reasoning, code, or self-assessment — it judges
+what a visitor sees. Its task is critique only, findings grouped by layer
+(material, composition, surface, copy, interaction) with the screenshot
+evidence for each; it does not edit. The builder repairs, then the same
+auditor re-checks the new screenshots against its own findings. If no
+subagent is available, say the audit is a self-audit in the report and
+weight the human verdict accordingly. A fresh agent removes context bias,
+not model bias — the human verdict remains the final gate.
+
 ## Repair loop
 
 Diagnose first, in this order, and fix the earliest failing layer:
