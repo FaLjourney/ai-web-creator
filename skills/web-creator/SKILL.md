@@ -74,7 +74,10 @@ checks are proven; it carries no design. Do not import a theme.
 
 - Build the first screen completely, screenshot it, critique the render
   against the direction note, fix, then build the rest. Never build the
-  whole site blind and check at the end.
+  whole site blind and check at the end. If the render reads as generic
+  AI slop, run `references/slop-audit.md`: diagnose the failing layer
+  (material, composition, surface, copy, interaction) and repair that
+  layer — never polish a costume into a more convincing costume.
 - Copy: plain, specific, in the user's language. Run a humanizer pass if
   one is available; otherwise reread for AI tells (not-X-but-Y contrasts,
   forced triads, inflated claims) and cut them.
@@ -89,9 +92,11 @@ checks are proven; it carries no design. Do not import a theme.
 Read `references/check-and-deploy.md`. Run the project checker, then look
 at the real rendered site in a browser at 360, 390, 768, and 1280 px:
 scroll the whole page at each width and report clipped, squeezed,
-overlapping, or noisy layout. Fix and re-check the deployed preview, not
-only localhost. A desktop browser in a narrow frame is not a physical
-phone; say so when gestures matter.
+overlapping, or noisy layout. Run the slop audit
+(`references/slop-audit.md`) on those screenshots before claiming done.
+Fix and re-check the deployed preview, not only localhost. A desktop
+browser in a narrow frame is not a physical phone; say so when gestures
+matter.
 
 ## 6. Deploy and verdict
 
