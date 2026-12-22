@@ -6,6 +6,26 @@ paper, photo-lab theme, generic UI, slide deck). Material breaks the
 rotation because palette, light, and composition can be taken from
 something real instead of invented from a style name.
 
+## Deciding what the material is
+
+1. **Classify the subject.** Visual (service, place, physical product,
+   food, archive, nature, activity), tool/data (generator, calculator,
+   dashboard, documentation), or person/brand with existing assets.
+2. **Inventory what exists.** Brief, supplied files, real photos, logo,
+   brand tokens, real data, working product. Ask once for real material;
+   never generate over material that exists.
+3. **Apply the honesty test.** Would an image claim something untrue —
+   this is our work, our product, our customer, our result? If yes, it
+   cannot be generated material; use real material, the tool itself, or
+   plainly labelled atmosphere that claims nothing.
+4. **Pick the specific scene, not the category.** Material is the most
+   subject-specific moment available: hands checking negatives on a
+   lightbox, not "photography"; the repair bench under its lamp, not
+   "a watch shop". If the scene would fit a competitor unchanged, it is
+   stock, not material — go one level more specific.
+5. **Dose it.** One hero, at most one supporting piece. Material leads;
+   decoration does not multiply to fill sections.
+
 ## Order of preference
 
 1. **Real subject material** — the client's photos, product, work, place,
