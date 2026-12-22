@@ -1,0 +1,26 @@
+<script lang="ts">
+	let { data } = $props();
+</script>
+
+<main id="main" class="wrap">
+	<p><a href="/artikel">← Semua artikel</a></p>
+	<h1>{data.article.title}</h1>
+	{#if data.article.excerpt}<p class="excerpt">{data.article.excerpt}</p>{/if}
+	{#if data.article.body}
+		{#each data.article.body.split('\n\n') as paragraph (paragraph)}
+			<p>{paragraph}</p>
+		{/each}
+	{/if}
+</main>
+
+<style>
+	.wrap {
+		max-width: 44rem;
+		margin-inline: auto;
+		padding: 3rem 1.25rem var(--space-section);
+	}
+	.excerpt {
+		color: var(--muted);
+		font-size: 1.1rem;
+	}
+</style>

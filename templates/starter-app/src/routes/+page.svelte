@@ -7,7 +7,7 @@
 <main id="main">
 	<h1>{site.name}</h1>
 	<p>{site.description}</p>
-	<p><a href="/login">Masuk</a> · <a href="/dashboard">Dashboard</a></p>
+	<p><a href="/login">Masuk</a> · <a href="/dashboard">Dashboard</a> · <a href="/artikel">Artikel</a></p>
 </main>
 
 <style>

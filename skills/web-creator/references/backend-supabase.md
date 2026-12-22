@@ -43,8 +43,12 @@ verdict before the next: (1) database + auth + dashboard, (2) CMS,
 - Form actions for mutations; load functions for reads. No service-role
   client in request paths unless a named operation requires bypassing
   RLS, documented at the call site.
-- CMS stage: content tables with draft/published state, admin routes
-  behind an explicit role check, public pages read published rows only.
+- CMS stage: headless external, Sanity chosen by the user. The app reads
+  published documents only through the public read client (project id and
+  dataset are public values); editing happens in Sanity Studio and write
+  tokens never enter the app or repo. Unconfigured CMS renders an honest
+  empty state, never invented articles. Schema example ships in
+  `templates/starter-app/docs/sanity-schema.md`.
 - Dashboard is a tool surface: the working UI is the material, same
   design rules as any tool page. Density serves the task; no decorative
   stat cards with invented numbers.
