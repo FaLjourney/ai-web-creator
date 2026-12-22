@@ -30,11 +30,18 @@ practice. The lessons are kept; the architecture is not. See
 
 ## Status
 
-v0.1.0: skill, references, checker, scaffold, and starter built; a
-scaffolded copy passes `npm run verify` locally. Not yet proven: deploy of
-a scaffolded copy, and two full trial websites (one visual subject, one
-tool/SaaS subject) with a human verdict — the evidence gate before any
-scope is added. No capability claims beyond what those trials show.
+v1.0.0: the evidence gate is met. Two full trial websites were built with
+this plugin from one-line briefs, audited by a fresh independent agent,
+deployed, and passed a human verdict on 2026-12-23:
+
+- Trial 1, visual subject: vintage-radio restoration service with
+  generated editorial material shown before design —
+  https://gelombang-lama-uji.vercel.app ([record](evals/trial-1-radio-antik.md))
+- Trial 2, tool subject: grain texture generator with a working preview,
+  PNG download, and a proven static fallback when WebGPU is unavailable —
+  https://butira-uji.vercel.app ([record](evals/trial-2-grain.md))
+
+No capability claims beyond what those trials show.
 
 ## Install
 
@@ -44,4 +51,10 @@ Agent Skills format, usable from Claude Code, OpenCode, and Muse:
 npx skills add FaLjourney/ai-web-creator
 ```
 
-(Installation path to be verified against each harness during the trials.)
+Or copy `skills/web-creator/` into your harness's skills directory; the
+starter and scripts are referenced relative to the skill.
+
+## Licence
+
+AGPL-3.0-only, see [LICENSE](LICENSE). Websites you build with this plugin
+are yours; the licence covers the plugin itself, not your output.

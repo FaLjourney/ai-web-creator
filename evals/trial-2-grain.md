@@ -28,6 +28,6 @@
 - Plugin changes caused: font category map added to design.md after
   Naufal asked how AI picks a relevant font (category from subject first,
   family inside it).
-- Naufal final verdict: pending.
+- Naufal final verdict: "Uji 2 lolos, plugin siap v1.0" (2026-12-23). Licence chosen by him: AGPL-3.0.
 - Not checked: shader-active visual on WebGPU hardware, physical phone
   gestures, plugin install path.
