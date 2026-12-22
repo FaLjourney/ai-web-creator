@@ -29,6 +29,19 @@
 Existing brand colors are material: use them as sampled, derive the rest
 around them.
 
+Color-wheel harmonies (monochromatic, analogous, complementary, split
+complementary, triadic, square, hexadic) are a check, not the source.
+The material decides the hues; harmony names the relationship between
+them and warns about dose. Monochromatic and analogous relationships are
+calm and safe for surfaces. Complementary is for one accent against its
+field, in small amounts. Split complementary softens that contrast.
+Triadic is playful and only when the subject is. Square and hexadic put
+four to six hues in play and read as noise on most subjects; they belong
+to subjects whose material already contains many colors (a palette tool,
+a festival), never as a way to invent variety. If sampled colors clash,
+adjust lightness and saturation first; rotating hues to satisfy a harmony
+diagram breaks the trace to the material.
+
 ## Choosing fonts
 
 Categories carry meaning before any specific family does. Pick the
