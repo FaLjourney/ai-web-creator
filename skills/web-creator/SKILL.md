@@ -47,7 +47,16 @@ Extract what the user already gave; do not re-ask it. Ask at most three
 questions, only ones whose answers change what gets built (who it is for,
 what a visitor should do, what real material/facts exist). Decide the rest
 yourself and record each assumption in one line in `docs/brief.md` in the
-project. A one-sentence brief is enough to start.
+project. A one-sentence brief is enough to start, if it names the subject.
+
+Know the inference boundary. Facts only the user holds — offer, prices,
+audience, differentiator, contacts — are asked or marked missing, never
+inferred. Craft choices — the specific scene, light, palette, type — are
+yours to propose from the subject; the user does not need to specify
+them, because the material gate shows your proposal before anything is
+built on it and their correction there is cheap. Specificity is your
+job; approval is theirs. If the brief does not even name the subject or
+the visitor action, ask — inference cannot start from nothing.
 
 Record in `docs/brief.md`: subject, audience, primary visitor action,
 facts supplied, facts missing, assumptions made, scope (pages/sections),
