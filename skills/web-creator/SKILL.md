@@ -95,9 +95,12 @@ One memorable moment per page, maximum. Effects (including shaders, see
 ## 4. Build
 
 Scaffold from the bundled starter (`templates/starter/` in this plugin)
-with `scripts/scaffold.mjs` when available; otherwise copy the starter and
-rename. The starter is deliberately neutral: structure, build, deploy, and
-checks are proven; it carries no design. Do not import a theme.
+with `scripts/scaffold.mjs` when available. A skills-only install carries
+this skill and its references but not the starter: in that case clone
+https://github.com/FaLjourney/ai-web-creator to get `templates/starter/`
+and `scripts/scaffold.mjs`, or copy the starter and rename by hand. The
+starter is deliberately neutral: structure, build, deploy, and checks are
+proven; it carries no design. Do not import a theme.
 
 - Build the first screen completely, screenshot it, critique the render
   against the direction note, fix, then build the rest. Never build the
