@@ -8,6 +8,8 @@ create table if not exists public.notes (
 	created_at timestamptz not null default now()
 );
 
+create index if not exists notes_user_id_idx on public.notes (user_id);
+
 alter table public.notes enable row level security;
 
 create policy "notes are private to their owner"

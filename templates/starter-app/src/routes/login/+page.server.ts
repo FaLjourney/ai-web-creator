@@ -25,7 +25,7 @@ export const actions: Actions = {
 			password,
 			options: { emailRedirectTo: `${url.origin}/dashboard` }
 		});
-		if (error) return fail(400, { message: error.message });
+		if (error) return fail(400, { message: 'Akun tidak bisa dibuat. Periksa email dan kata sandi, lalu coba lagi.' });
 		return { message: 'Akun dibuat. Periksa email untuk konfirmasi, atau langsung masuk bila konfirmasi dimatikan.' };
 	}
 };

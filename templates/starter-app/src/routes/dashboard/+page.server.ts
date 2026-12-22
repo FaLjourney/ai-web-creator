@@ -31,8 +31,13 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const id = String(form.get('id') ?? '');
 		// RLS also restricts this to the owner's rows; the eq is belt and braces.
-		const { error } = await locals.supabase.from('notes').delete().eq('id', id).eq('user_id', user.id);
+		const { error, count } = await locals.supabase
+			.from('notes')
+			.delete({ count: 'exact' })
+			.eq('id', id)
+			.eq('user_id', user.id);
 		if (error) return fail(400, { message: error.message });
+		if (!count) return fail(404, { message: 'Catatan tidak ditemukan atau bukan milikmu.' });
 		return { message: 'Catatan dihapus.' };
 	},
 	signout: async ({ locals }) => {
