@@ -32,10 +32,16 @@ the decision is a costume — redo it.
    fresh subagent that only audits (see `references/slop-audit.md`).
    Specialist subagents (anatomy figure, shader moment, 3D asset) are
    added only when the direction calls for that moment, one at a time.
-   Parallel building is allowed only after the direction, tokens, and
-   shared components are frozen and screenshot-approved, and only on
-   disjoint surfaces (separate pages or sections, separate files) with
-   you as the single integrator who reviews each result's screenshots.
+   Parallel work opens in two waves. After material, direction, and
+   tokens are frozen, subagents may run in parallel on preparation that
+   does not depend on the render: copy drafts, asset preparation,
+   content structure, tests, secondary-page scaffolds — while you build
+   the first screen and shared components. After that first screen is
+   screenshot-approved, parallel building opens on disjoint surfaces
+   (separate pages or sections, separate files) with you as the single
+   integrator who reviews each result's screenshots. Building every
+   section in parallel before the first screen renders risks multiplying
+   a direction that fails on screen into rework everywhere.
    Before that freeze, parallel builders multiply design decisions,
    collide in shared files, and cost more in coordination and rework
    than they save. Parallel agents always fit independent audits of
