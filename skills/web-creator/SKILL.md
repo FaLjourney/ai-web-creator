@@ -1,0 +1,110 @@
+---
+name: web-creator
+description: Build a complete website from a short brief to a deployed preview, then to production only with the user's approval. Use whenever the user asks to make, build, create, or design a website, landing page, company/product/portfolio site, or web tool page — in English or Indonesian ("buatkan website", "buat landing page", "bikin situs") — even if they give only one sentence of intent. Covers brief, subject material, design direction, copy, build on the bundled starter, full visual check at phone/tablet/desktop widths, and deploy. Not for e-commerce checkout, auth systems, complex dashboards, or CMS builds in v1; say so and scope down instead of improvising them.
+---
+
+# Web Creator
+
+One skill, one owner, one flow: brief → material → direction → build →
+visual check → preview → user verdict → production on approval.
+
+You own the whole result. There is no other skill to hand off to, and no
+catalog decides the design for you. Form comes from the subject's own
+material. If you cannot point at the material a design decision came from,
+the decision is a costume — redo it.
+
+## Gates (non-negotiable)
+
+1. **Material before design.** No layout, palette, or type choice before the
+   subject material exists and has been shown to the user.
+2. **Seen before claimed.** No "done", "looks good", or "responsive" claim
+   without screenshots you actually looked at, at phone, tablet, and
+   desktop widths.
+3. **Preview before production.** Deploy a preview freely. Production,
+   custom domains, and anything that spends money or speaks for the user
+   need their explicit approval in this conversation.
+4. **Facts only.** Copy states what the brief or a cited source supports.
+   Missing facts are marked `[NEEDS FACT: …]` and reported, never invented:
+   no fake testimonials, numbers, logos, prices, or contact details.
+5. **Evidence in the report.** Finish with screenshots, the preview URL,
+   what was checked, and what was not checked. No numeric quality scores.
+
+## 1. Brief
+
+Extract what the user already gave; do not re-ask it. Ask at most three
+questions, only ones whose answers change what gets built (who it is for,
+what a visitor should do, what real material/facts exist). Decide the rest
+yourself and record each assumption in one line in `docs/brief.md` in the
+project. A one-sentence brief is enough to start.
+
+Record in `docs/brief.md`: subject, audience, primary visitor action,
+facts supplied, facts missing, assumptions made, scope (pages/sections),
+and explicit non-goals.
+
+## 2. Material
+
+Read `references/material.md` now and follow it. Short version:
+
+- Real photos/assets of the subject first.
+- Visual subject with no real photos: generate editorial photo material
+  (hero + one supporting image), look at the results, design around them,
+  and label them in-page as atmosphere illustration. Generated images never
+  pose as the client's work, product, archive, or testimonial.
+- Digital tool/product: its own material is the product itself — real UI,
+  real output, real data. No stock-photo costume around it.
+- Show the material to the user before designing. This is human gate 1;
+  in autonomous-preview mode, show it and continue unless they object.
+
+## 3. Direction
+
+Read `references/design.md`. Derive palette, light, and composition from
+the material. Write a five-line direction note in `docs/brief.md`: the one
+composition idea, palette source, type pairing and why, the single
+memorable moment, and what you deliberately rejected as generic costume.
+
+One memorable moment per page, maximum. Effects (including shaders, see
+`references/shader-effects.md`) serve that moment or do not ship.
+
+## 4. Build
+
+Scaffold from the bundled starter (`templates/starter/` in this plugin)
+with `scripts/scaffold.mjs` when available; otherwise copy the starter and
+rename. The starter is deliberately neutral: structure, build, deploy, and
+checks are proven; it carries no design. Do not import a theme.
+
+- Build the first screen completely, screenshot it, critique the render
+  against the direction note, fix, then build the rest. Never build the
+  whole site blind and check at the end.
+- Copy: plain, specific, in the user's language. Run a humanizer pass if
+  one is available; otherwise reread for AI tells (not-X-but-Y contrasts,
+  forced triads, inflated claims) and cut them.
+- Every CTA points at a real destination from the brief or is marked
+  `[NEEDS FACT]`. Dead `#` links are a build failure.
+- Accessibility floor: semantic landmarks, visible focus, contrast ≥ 4.5:1
+  for body text, `prefers-reduced-motion` respected, alt text that says
+  what the image shows.
+
+## 5. Visual check
+
+Read `references/check-and-deploy.md`. Run the project checker, then look
+at the real rendered site in a browser at 360, 390, 768, and 1280 px:
+scroll the whole page at each width and report clipped, squeezed,
+overlapping, or noisy layout. Fix and re-check the deployed preview, not
+only localhost. A desktop browser in a narrow frame is not a physical
+phone; say so when gestures matter.
+
+## 6. Deploy and verdict
+
+Deploy the preview (Vercel by default for the starter), verify the live
+URL renders the checked version, and present: preview URL, screenshots at
+the four widths, direction note, missing facts, unchecked items. Wait for
+the user's verdict. Production deploy only after they approve.
+
+## Scope limits (v1)
+
+In: marketing/company/product/portfolio/tool pages, one language or
+ID/EN, static or lightly interactive, forms that hand off to email/WhatsApp
+links the user supplied.
+Out: checkout/payments, accounts/auth, complex dashboards, CMS, databases.
+If the brief needs those, build the in-scope site, name the out-of-scope
+part plainly, and let the user decide the next step.
