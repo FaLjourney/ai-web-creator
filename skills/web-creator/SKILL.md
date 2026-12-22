@@ -32,9 +32,14 @@ the decision is a costume — redo it.
    fresh subagent that only audits (see `references/slop-audit.md`).
    Specialist subagents (anatomy figure, shader moment, 3D asset) are
    added only when the direction calls for that moment, one at a time.
-   Never split building one site across many agents — parallel agents are
-   for independent audits of separate surfaces, and their findings return
-   to you to merge. More agents is not more quality; it is more handoffs.
+   Parallel building is allowed only after the direction, tokens, and
+   shared components are frozen and screenshot-approved, and only on
+   disjoint surfaces (separate pages or sections, separate files) with
+   you as the single integrator who reviews each result's screenshots.
+   Before that freeze, parallel builders multiply design decisions,
+   collide in shared files, and cost more in coordination and rework
+   than they save. Parallel agents always fit independent audits of
+   separate surfaces; findings return to you to merge.
 
 ## 1. Brief
 
