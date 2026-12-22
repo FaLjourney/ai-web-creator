@@ -33,8 +33,10 @@ for (const file of htmlFiles) {
 		if (!/<title>[^<]+<\/title>/.test(html)) errors.push('index.html: missing <title>');
 		if (!/name="description" content="[^"]+"/.test(html))
 			errors.push('index.html: missing meta description');
-		if (!/property="og:image"/.test(html)) warnings.push('index.html: no og:image');
-		if (!existsSync(join(build, 'og.png'))) warnings.push('build/og.png missing (og:image target)');
+		const og = html.match(/property="og:image" content="[^"]*\/([^"/]+)"/);
+		if (!og) warnings.push('index.html: no og:image');
+		else if (!existsSync(join(build, og[1])))
+			warnings.push(`build/${og[1]} missing (og:image target)`);
 	}
 }
 

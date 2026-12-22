@@ -33,8 +33,11 @@ the report must say so when relevant.
 
 ## Deploy
 
-- Preview: deploy freely (Vercel default for the starter). Verify the live
-  URL serves the checked build (title, hero, one changed detail).
+- Preview: deploy freely (Vercel default for the starter). State the
+  deployment target explicitly — a first deploy to a new project can land
+  as that project's production target by default, which is fine for a
+  trial project but must be named in the report, never silent. Verify the
+  live URL serves the checked build (title, hero, one changed detail).
 - Production / custom domain / paid resources: only after the user's
   explicit approval in this conversation. Approval of the preview design
   is not approval to go production unless they say so.
