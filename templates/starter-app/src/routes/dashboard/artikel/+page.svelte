@@ -1,0 +1,115 @@
+<script lang="ts">
+	let { data, form } = $props();
+</script>
+
+<main id="main" class="wrap">
+	<p><a href="/dashboard">← Dashboard</a></p>
+	<h1>Artikel</h1>
+	{#if !data.isAdmin}
+		<p>
+			Akunmu belum admin. Minta pemilik situs menaikkan peranmu di tabel
+			<code>profiles</code>, atau jalankan SQL promosi admin di migrasi 0003.
+		</p>
+	{:else}
+		{#if form?.message}<p role="status">{form.message}</p>{/if}
+		<form method="POST" action="?/save" class="editor">
+			<h2>Artikel baru</h2>
+			<label>Judul <input name="title" required maxlength="200" /></label>
+			<label>Ringkasan <input name="excerpt" maxlength="500" /></label>
+			<label>Isi <textarea name="body" rows="8" maxlength="50000"></textarea></label>
+			<label>
+				Status
+				<select name="status">
+					<option value="draft">Draft</option>
+					<option value="published">Terbit</option>
+				</select>
+			</label>
+			<button type="submit">Simpan</button>
+		</form>
+
+		<ul class="list">
+			{#each data.articles as article (article.id)}
+				<li>
+					<form method="POST" action="?/save" class="editor">
+						<input type="hidden" name="id" value={article.id} />
+						<p class="meta">
+							{article.status === 'published' ? 'Terbit' : 'Draft'} ·
+							<a href="/artikel/{article.slug}">/artikel/{article.slug}</a>
+						</p>
+						<label>Judul <input name="title" required maxlength="200" value={article.title} /></label>
+						<label>Ringkasan <input name="excerpt" maxlength="500" value={article.excerpt} /></label>
+						<label>Isi <textarea name="body" rows="6" maxlength="50000">{article.body}</textarea></label>
+						<label>
+							Status
+							<select name="status" value={article.status}>
+								<option value="draft">Draft</option>
+								<option value="published">Terbit</option>
+							</select>
+						</label>
+						<button type="submit">Simpan perubahan</button>
+					</form>
+					<form method="POST" action="?/remove">
+						<input type="hidden" name="id" value={article.id} />
+						<button class="ghost" type="submit">Hapus</button>
+					</form>
+				</li>
+			{:else}
+				<li><p>Belum ada artikel.</p></li>
+			{/each}
+		</ul>
+	{/if}
+</main>
+
+<style>
+	.wrap {
+		max-width: 52rem;
+		margin-inline: auto;
+		padding: 3rem 1.25rem var(--space-section);
+	}
+	.editor {
+		display: grid;
+		gap: 0.8rem;
+		margin: 1.5rem 0;
+	}
+	label {
+		display: grid;
+		gap: 0.35rem;
+	}
+	input,
+	textarea,
+	select {
+		font: inherit;
+		padding: 0.7rem;
+		border: 1px solid var(--border);
+		border-radius: 0.35rem;
+	}
+	button {
+		font: inherit;
+		font-weight: 600;
+		padding: 0.75rem 1.2rem;
+		border-radius: 0.35rem;
+		border: 0;
+		background: var(--accent);
+		color: var(--on-accent);
+		cursor: pointer;
+		justify-self: start;
+	}
+	.ghost {
+		background: none;
+		color: var(--text);
+		border: 1px solid var(--border);
+	}
+	.list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.list li {
+		border-top: 1px solid var(--border);
+		padding: 1rem 0;
+	}
+	.meta {
+		color: var(--muted);
+		margin: 0;
+	}
+</style>

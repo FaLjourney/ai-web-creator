@@ -21,13 +21,14 @@ web-creator skill.
 Auth and row-level security behaviour must be verified against a real
 Supabase project with two users; the build gate does not claim them.
 
-## CMS (Sanity, headless)
+## CMS (built in, local-first)
 
-`/artikel` and `/artikel/[slug]` read published `article` documents from
-Sanity through the public read client. Set `PUBLIC_SANITY_PROJECT_ID` and
-`PUBLIC_SANITY_DATASET` in `.env` (see `docs/sanity-schema.md` for the
-document type to add in Sanity Studio). Unconfigured, the pages show an
-honest empty state. Write tokens never enter this app.
+`/artikel` and `/artikel/[slug]` read published articles from the
+`articles` table; row-level security hides drafts from everyone except
+admins. Writing happens at `/dashboard/artikel` behind an explicit
+admin role in `profiles` — promote the first admin with the SQL in
+migration 0003. No external CMS account, works fully on a local
+Supabase.
 
 Environment variables are declared in `src/env.ts` and read through
 `$app/env/public`; SvelteKit 3 does not load `.env` into `process.env`.

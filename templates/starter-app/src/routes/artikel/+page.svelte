@@ -4,15 +4,10 @@
 
 <main id="main" class="wrap">
 	<h1>Artikel</h1>
-	{#if !data.configured}
-		<p>
-			CMS belum dikonfigurasi. Isi <code>PUBLIC_SANITY_PROJECT_ID</code> di
-			<code>.env</code> untuk membaca konten terbit dari Sanity.
-		</p>
-	{:else if data.failed}
+	{#if data.failed}
 		<p>Artikel tidak bisa dimuat sekarang. Coba lagi sebentar lagi.</p>
 	{:else if data.articles.length === 0}
-		<p>Belum ada artikel terbit di Sanity.</p>
+		<p>Belum ada artikel terbit.</p>
 	{:else}
 		<ul>
 			{#each data.articles as article, i (i)}

@@ -6,7 +6,7 @@
 	<header>
 		<div>
 			<h1>Dashboard</h1>
-			<p class="muted">Masuk sebagai {data.email}. Catatan di bawah hanya milikmu.</p>
+			<p class="muted">Masuk sebagai {data.email}. Catatan di bawah hanya milikmu. <a href="/dashboard/artikel">Kelola artikel</a></p>
 		</div>
 		<form method="POST" action="?/signout"><button class="ghost" type="submit">Keluar</button></form>
 	</header>

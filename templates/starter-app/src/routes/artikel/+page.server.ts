@@ -1,17 +1,11 @@
-import { sanityClient, type Article } from '#lib/sanity.server.ts';
+import type { Article } from '#lib/articles.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async () => {
-	const client = sanityClient();
-	if (!client) return { configured: false, failed: false, articles: [] as Article[] };
-	try {
-		const articles = await client.fetch<Article[]>(
-			`*[_type == "article" && defined(slug.current)] | order(publishedAt desc) {
-				title, "slug": slug.current, excerpt, publishedAt
-			}`
-		);
-		return { configured: true, failed: false, articles };
-	} catch {
-		return { configured: true, failed: true, articles: [] as Article[] };
-	}
+// RLS returns published rows only, for anonymous and signed-in readers.
+export const load: PageServerLoad = async ({ locals }) => {
+	const { data, error } = await locals.supabase
+		.from('articles')
+		.select('id, slug, title, excerpt, body, status, published_at')
+		.order('published_at', { ascending: false });
+	return { failed: Boolean(error), articles: (data ?? []) as Article[] };
 };

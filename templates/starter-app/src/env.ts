@@ -1,11 +1,5 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
 
-const optional = (value: string | undefined) => {
-	if (value && !/^[a-z0-9]+$/.test(value))
-		throw new Error('PUBLIC_SANITY_PROJECT_ID hanya huruf kecil dan angka, bukan URL');
-	return value || undefined;
-};
-
 export const variables = defineEnvVars({
 	PUBLIC_SUPABASE_URL: {
 		public: true,
@@ -30,15 +24,5 @@ export const variables = defineEnvVars({
 			return value;
 		},
 		description: 'Publishable key Supabase (sb_publishable_...)'
-	},
-	PUBLIC_SANITY_PROJECT_ID: {
-		public: true,
-		schema: optional,
-		description: 'Project ID Sanity. Kosong: halaman artikel menampilkan petunjuk.'
-	},
-	PUBLIC_SANITY_DATASET: {
-		public: true,
-		schema: (value: string | undefined) => value || 'production',
-		description: 'Dataset Sanity, bawaan production'
 	}
 });

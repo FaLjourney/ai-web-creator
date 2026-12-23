@@ -60,3 +60,14 @@ yml/toml/npmrc coverage, env placeholder rejection and legacy anon key
 acceptance, Sanity project id format, README supabase init/migration
 commands, per-page canonical, Node/npm/types version alignment.
 Verified here: verify green. Real Sanity project still unproven.
+
+## CMS direction change (2026-12-23)
+
+Naufal clarified the site runs locally only, not hosted, and asked the
+AI to build the CMS. Sanity (cloud account) replaced with a built-in
+CMS on the same local Supabase: migration 0003 adds profiles with
+admin/author roles, articles with draft/published state, RLS public
+reads published only, admins manage; `/dashboard/artikel` editor behind
+admin role; Sanity dependency, env vars, and docs removed. Build
+verified here; local runtime proof pending his test: draft invisible
+to public and non-admin, published visible, non-admin cannot write.

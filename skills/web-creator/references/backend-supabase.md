@@ -43,12 +43,12 @@ verdict before the next: (1) database + auth + dashboard, (2) CMS,
 - Form actions for mutations; load functions for reads. No service-role
   client in request paths unless a named operation requires bypassing
   RLS, documented at the call site.
-- CMS stage: headless external, Sanity chosen by the user. The app reads
-  published documents only through the public read client (project id and
-  dataset are public values); editing happens in Sanity Studio and write
-  tokens never enter the app or repo. Unconfigured CMS renders an honest
-  empty state, never invented articles. Schema example ships in
-  `templates/starter-app/docs/sanity-schema.md`.
+- CMS stage: built into the dashboard on the same Supabase, local-first.
+  Articles carry draft/published state; RLS lets the public read
+  published rows only and admins manage everything; admin is an explicit
+  role in `profiles`, promoted by reviewed SQL, never self-assigned from
+  the app. A headless external CMS is a per-project choice when hosting
+  and an external editor are actually wanted, not the default.
 - Dashboard is a tool surface: the working UI is the material, same
   design rules as any tool page. Density serves the task; no decorative
   stat cards with invented numbers.
