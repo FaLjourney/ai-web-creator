@@ -7,6 +7,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		.from('articles')
 		.select('id, slug, title, excerpt, body, status, published_at')
 		.eq('slug', params.slug)
+		.eq('status', 'published')
 		.maybeSingle();
 	if (!data) error(404, 'Artikel tidak ditemukan');
 	return { article: data as Article };

@@ -7,9 +7,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const konfirmasi = url.searchParams.get('konfirmasi');
 	return {
 		notice:
-			konfirmasi === 'gagal'
-				? 'Tautan konfirmasi tidak bisa dipakai di browser ini. Emailmu mungkin sudah terkonfirmasi, coba masuk langsung.'
-				: null
+			konfirmasi === 'kedaluwarsa'
+				? 'Tautan konfirmasi sudah kedaluwarsa. Kirim ulang email konfirmasi di bawah.'
+				: konfirmasi === 'gagal'
+					? 'Tautan konfirmasi tidak bisa dipakai di browser ini. Emailmu mungkin sudah terkonfirmasi, coba masuk langsung.'
+					: null
 	};
 };
 
@@ -48,7 +50,7 @@ export const actions: Actions = {
 				over_request_rate_limit: 'Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.',
 				captcha_failed: 'Verifikasi captcha gagal. Coba lagi.',
 				user_already_exists: 'Email ini sudah terdaftar. Coba masuk.',
-				validation_failed: 'Alamat email tidak valid.'
+				validation_failed: 'Email atau kata sandi tidak memenuhi syarat. Periksa keduanya.'
 			};
 			return fail(400, {
 				message:
@@ -57,5 +59,17 @@ export const actions: Actions = {
 			});
 		}
 		return { message: 'Akun dibuat. Periksa email untuk konfirmasi, atau langsung masuk bila konfirmasi dimatikan.' };
+	},
+	resend: async ({ request, locals, url }) => {
+		const form = await request.formData();
+		const email = String(form.get('email') ?? '');
+		if (!email) return fail(400, { message: 'Isi email untuk mengirim ulang konfirmasi.' });
+		const { error } = await locals.supabase.auth.resend({
+			type: 'signup',
+			email,
+			options: { emailRedirectTo: `${url.origin}/auth/callback` }
+		});
+		if (error) return fail(400, { message: 'Email konfirmasi tidak bisa dikirim sekarang.' });
+		return { message: 'Email konfirmasi dikirim ulang. Periksa kotak masukmu.' };
 	}
 };

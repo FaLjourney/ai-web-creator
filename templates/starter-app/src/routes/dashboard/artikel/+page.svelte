@@ -5,21 +5,23 @@
 <main id="main" class="wrap">
 	<p><a href="/dashboard">← Dashboard</a></p>
 	<h1>Artikel</h1>
-	{#if !data.isAdmin}
+	{#if data.roleError}
+		<p>Tabel editor artikel belum bisa dibaca. Periksa migrasi 0003 sudah dijalankan.</p>
+	{:else if !data.isAdmin}
 		<p>
 			Akunmu belum admin. Minta pemilik situs menaikkan peranmu di tabel
-			<code>profiles</code>, atau jalankan SQL promosi admin di migrasi 0003.
+			<code>article_editors</code>, atau jalankan SQL promosi admin di migrasi 0003.
 		</p>
 	{:else}
 		{#if form?.message}<p role="status">{form.message}</p>{/if}
 		<form method="POST" action="?/save" class="editor">
 			<h2>Artikel baru</h2>
-			<label>Judul <input name="title" required maxlength="200" /></label>
-			<label>Ringkasan <input name="excerpt" maxlength="500" /></label>
-			<label>Isi <textarea name="body" rows="8" maxlength="50000"></textarea></label>
+			<label>Judul <input name="title" required maxlength="200" value={form?.title ?? ''} /></label>
+			<label>Ringkasan <input name="excerpt" maxlength="500" value={form?.excerpt ?? ''} /></label>
+			<label>Isi <textarea name="body" rows="8" maxlength="50000">{form?.body ?? ''}</textarea></label>
 			<label>
 				Status
-				<select name="status">
+				<select name="status" value={form?.status ?? 'draft'}>
 					<option value="draft">Draft</option>
 					<option value="published">Terbit</option>
 				</select>
@@ -48,7 +50,7 @@
 						</label>
 						<button type="submit">Simpan perubahan</button>
 					</form>
-					<form method="POST" action="?/remove">
+					<form method="POST" action="?/remove" onsubmit={(e) => { if (!confirm('Hapus artikel ini?')) e.preventDefault(); }}>
 						<input type="hidden" name="id" value={article.id} />
 						<button class="ghost" type="submit">Hapus</button>
 					</form>

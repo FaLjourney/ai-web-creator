@@ -14,7 +14,7 @@ const secretPatterns = [
 	/sb_secret_[A-Za-z0-9_-]+/,
 	/service_role\s*[:=]\s*['"]?[A-Za-z0-9._-]{20,}/i,
 	/postgres(ql)?:\/\/[^\s"']+:[^\s"']+@/,
-	/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}/
+/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}/
 ];
 (function walk(dir) {
 	for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -29,7 +29,20 @@ const secretPatterns = [
 			for (const [i, line] of lines.entries()) {
 				for (const re of secretPatterns) {
 					// A warning comment naming the secret is fine; a value is not.
-					if (re.test(line) && !(/^\s*(#|\/\/|<!--)/.test(line) && /never|jangan/i.test(line)))
+					// A legacy anon JWT is public by design; service_role is not.
+					const jwt = line.match(/eyJ[A-Za-z0-9_-]+\.([A-Za-z0-9_-]+)\./);
+					let anonJwt = false;
+					if (jwt) {
+						try {
+							anonJwt =
+								JSON.parse(Buffer.from(jwt[1], 'base64url').toString('utf8')).role === 'anon';
+						} catch {}
+					}
+					if (
+						re.test(line) &&
+						!anonJwt &&
+						!(/^\s*(#|\/\/|<!--)/.test(line) && /never|jangan/i.test(line))
+					)
 						errors.push(`${p.slice(root.length + 1)}:${i + 1}: possible secret (${re})`);
 				}
 				if (/__SITE_[A-Z]+__/.test(line) && !p.includes('scripts'))

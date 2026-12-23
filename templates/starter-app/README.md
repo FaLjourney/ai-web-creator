@@ -26,7 +26,7 @@ Supabase project with two users; the build gate does not claim them.
 `/artikel` and `/artikel/[slug]` read published articles from the
 `articles` table; row-level security hides drafts from everyone except
 admins. Writing happens at `/dashboard/artikel` behind an explicit
-admin role in `profiles` — promote the first admin with the SQL in
+admin role in `article_editors` — promote the first admin with the SQL in
 migration 0003. No external CMS account, works fully on a local
 Supabase.
 

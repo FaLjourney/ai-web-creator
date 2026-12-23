@@ -5,7 +5,9 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ locals }) => {
 	const { data, error } = await locals.supabase
 		.from('articles')
-		.select('id, slug, title, excerpt, body, status, published_at')
-		.order('published_at', { ascending: false });
+		.select('id, slug, title, excerpt, status, published_at')
+		.eq('status', 'published')
+		.order('published_at', { ascending: false, nullsFirst: false })
+		.limit(50);
 	return { failed: Boolean(error), articles: (data ?? []) as Article[] };
 };

@@ -14,6 +14,9 @@
 		</label>
 		<button type="submit">Masuk</button>
 		<button type="submit" formaction="?/signup" class="ghost">Buat akun</button>
+		<button type="submit" formaction="?/resend" class="ghost" formnovalidate>
+			Kirim ulang email konfirmasi
+		</button>
 	</form>
 </main>
 

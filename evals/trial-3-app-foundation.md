@@ -71,3 +71,19 @@ reads published only, admins manage; `/dashboard/artikel` editor behind
 admin role; Sanity dependency, env vars, and docs removed. Build
 verified here; local runtime proof pending his test: draft invisible
 to public and non-admin, published visible, non-admin cannot write.
+
+## v5 local report follow-up (2026-12-23)
+
+Article RLS proven in isolated databases; editor untested on shared
+local DB because migration 0003 would overwrite JastipInAja's is_admin()
+and reuse its profiles. Fixed before CMS proof: tables/functions renamed
+article_editors/is_article_admin with strict search_path and revoked
+public execute; CRLF normalized so paragraphs render; env and scanner
+decode legacy JWT role (anon allowed, service_role rejected); public
+pages filter published explicitly; editing preserves slug and first
+published_at; editor refill on failure; update count checked; slug
+fallback for non-Latin titles and trailing-hyphen fix; expired
+confirmation message plus resend action; UUID validation and delete
+confirmation; article head title/description; list query without body,
+limited. Verify green here; editor runtime proof still pending a
+separate local Supabase project.

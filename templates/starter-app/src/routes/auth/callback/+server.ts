@@ -5,6 +5,8 @@ import type { RequestHandler } from './$types';
 // it for a session cookie, then continue to the dashboard. Register this
 // URL in Supabase Auth > Redirect URLs for every origin you deploy.
 export const GET: RequestHandler = async ({ url, locals }) => {
+	if (url.searchParams.get('error_code') === 'otp_expired')
+		redirect(303, '/login?konfirmasi=kedaluwarsa');
 	const code = url.searchParams.get('code');
 	if (code) {
 		const { error } = await locals.supabase.auth.exchangeCodeForSession(code);
