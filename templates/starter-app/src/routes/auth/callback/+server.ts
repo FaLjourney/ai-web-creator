@@ -10,5 +10,5 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		const { error } = await locals.supabase.auth.exchangeCodeForSession(code);
 		if (!error) redirect(303, '/dashboard');
 	}
-	redirect(303, '/login');
+	redirect(303, '/login?konfirmasi=gagal');
 };

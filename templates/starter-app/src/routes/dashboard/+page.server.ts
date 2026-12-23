@@ -8,7 +8,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 		.from('notes')
 		.select('id, title, body, created_at')
 		.order('created_at', { ascending: false });
-	return { email: user.email, notes: notes ?? [], loadError: error?.message ?? null };
+	return {
+		email: user.email,
+		notes: notes ?? [],
+		loadError: error ? 'Catatan tidak bisa dimuat. Periksa migrasi database sudah dijalankan.' : null
+	};
 };
 
 export const actions: Actions = {
@@ -18,13 +22,17 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const title = String(form.get('title') ?? '').trim();
 		const body = String(form.get('body') ?? '').trim();
-		if (!title) return fail(400, { message: 'Judul wajib diisi.' });
-		if (title.length > 200 || body.length > 5000)
-			return fail(400, { message: 'Judul maksimal 200 karakter, isi maksimal 5000 karakter.' });
+		if (!title) return fail(400, { message: 'Judul wajib diisi.', title, body });
+		if ([...title].length > 200 || [...body].length > 5000)
+			return fail(400, {
+				message: 'Judul maksimal 200 karakter, isi maksimal 5000 karakter.',
+				title,
+				body
+			});
 		const { error } = await locals.supabase
 			.from('notes')
 			.insert({ user_id: user.id, title, body });
-		if (error) return fail(400, { message: 'Catatan tidak bisa disimpan. Coba lagi.' });
+		if (error) return fail(400, { message: 'Catatan tidak bisa disimpan. Coba lagi.', title, body });
 		return { message: 'Catatan ditambah.' };
 	},
 	remove: async ({ request, locals }) => {
@@ -32,13 +40,15 @@ export const actions: Actions = {
 		if (!user) redirect(303, '/login');
 		const form = await request.formData();
 		const id = String(form.get('id') ?? '');
+		if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))
+			return fail(404, { message: 'Catatan tidak ditemukan atau bukan milikmu.' });
 		// RLS also restricts this to the owner's rows; the eq is belt and braces.
 		const { error, count } = await locals.supabase
 			.from('notes')
 			.delete({ count: 'exact' })
 			.eq('id', id)
 			.eq('user_id', user.id);
-		if (error) return fail(400, { message: 'Catatan tidak bisa disimpan. Coba lagi.' });
+		if (error) return fail(400, { message: 'Catatan tidak bisa dihapus. Coba lagi.' });
 		if (!count) return fail(404, { message: 'Catatan tidak ditemukan atau bukan milikmu.' });
 		return { message: 'Catatan dihapus.' };
 	},

@@ -44,3 +44,19 @@ generic DB errors, README covers Sanity/env/callback, localhost/og
 warnings in check-app, tar override to 8.1.12. Verified here: verify
 green, scanner fails on planted secret in .env. Real Sanity project
 still unproven.
+
+## v3 local report follow-up (2026-12-23)
+
+v3 ran as shipped, isolation passed, audit clean. Important find:
+length limits edited into already-run migration 0001 never reach
+existing databases. Fixed properly: 0001 restored without limits, new
+0002 adds index and check constraints; rule recorded in README and
+migration header (never edit a run migration). Also fixed: callback
+failure redirects with explanation, email_not_confirmed distinguished,
+more signup error codes, form maxlength/refill/codepoint counting,
+generic load error, delete message and UUID validation, Sanity fetch
+error states and slug-list key, scanner comment-only exemption and
+yml/toml/npmrc coverage, env placeholder rejection and legacy anon key
+acceptance, Sanity project id format, README supabase init/migration
+commands, per-page canonical, Node/npm/types version alignment.
+Verified here: verify green. Real Sanity project still unproven.

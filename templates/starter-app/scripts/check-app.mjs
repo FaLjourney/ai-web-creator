@@ -22,14 +22,14 @@ const secretPatterns = [
 		const p = join(dir, e.name);
 		if (e.isDirectory()) walk(p);
 		else if (
-			(/\.(ts|svelte|js|mjs|json|md|sql|example)$/.test(e.name) || /^\.env(\..+)?$/.test(e.name)) &&
+			(/\.(ts|svelte|js|mjs|json|md|sql|example|yml|yaml|toml)$/.test(e.name) || /^\.env(\..+)?$/.test(e.name) || e.name === '.npmrc') &&
 			e.name !== 'check-app.mjs'
 		) {
 			const lines = readFileSync(p, 'utf8').split('\n');
 			for (const [i, line] of lines.entries()) {
 				for (const re of secretPatterns) {
 					// A warning comment naming the secret is fine; a value is not.
-					if (re.test(line) && !/never|jangan/i.test(line))
+					if (re.test(line) && !(/^\s*(#|\/\/|<!--)/.test(line) && /never|jangan/i.test(line)))
 						errors.push(`${p.slice(root.length + 1)}:${i + 1}: possible secret (${re})`);
 				}
 				if (/__SITE_[A-Z]+__/.test(line) && !p.includes('scripts'))

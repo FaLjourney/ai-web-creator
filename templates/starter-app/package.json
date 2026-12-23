@@ -2,7 +2,7 @@
   "devDependencies": {
     "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
-    "@types/node": "^26.6.12",
+    "@types/node": "^24.19.5",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "typescript": "^6.0.3",
@@ -17,7 +17,7 @@
     "#lib/*": "./src/lib/*"
   },
   "name": "__SITE_SLUG__",
-  "packageManager": "npm@10.9.4",
+  "packageManager": "npm@11.6.2",
   "private": true,
   "scripts": {
     "build": "vite build",

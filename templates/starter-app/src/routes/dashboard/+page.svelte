@@ -12,13 +12,13 @@
 	</header>
 
 	{#if data.loadError}
-		<p role="alert">Data belum bisa dimuat: {data.loadError}. Sudah menjalankan migrasi SQL?</p>
+		<p role="alert">{data.loadError}</p>
 	{/if}
 	{#if form?.message}<p role="status">{form.message}</p>{/if}
 
 	<form method="POST" action="?/add" class="add">
-		<label>Judul <input name="title" required /></label>
-		<label>Isi <textarea name="body" rows="3"></textarea></label>
+		<label>Judul <input name="title" required maxlength="200" value={form?.title ?? ''} /></label>
+		<label>Isi <textarea name="body" rows="3" maxlength="5000">{form?.body ?? ''}</textarea></label>
 		<button type="submit">Tambah catatan</button>
 	</form>
 

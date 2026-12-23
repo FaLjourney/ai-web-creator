@@ -1,10 +1,16 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, url }) => {
 	const { user } = await locals.safeGetSession();
 	if (user) redirect(303, '/dashboard');
-	return {};
+	const konfirmasi = url.searchParams.get('konfirmasi');
+	return {
+		notice:
+			konfirmasi === 'gagal'
+				? 'Tautan konfirmasi tidak bisa dipakai di browser ini. Emailmu mungkin sudah terkonfirmasi, coba masuk langsung.'
+				: null
+	};
 };
 
 export const actions: Actions = {
@@ -13,7 +19,13 @@ export const actions: Actions = {
 		const email = String(form.get('email') ?? '');
 		const password = String(form.get('password') ?? '');
 		const { error } = await locals.supabase.auth.signInWithPassword({ email, password });
-		if (error) return fail(400, { message: 'Email atau kata sandi tidak cocok.' });
+		if (error)
+			return fail(400, {
+				message:
+					error.code === 'email_not_confirmed'
+						? 'Email belum dikonfirmasi. Buka tautan konfirmasi di emailmu dulu.'
+						: 'Email atau kata sandi tidak cocok.'
+			});
 		redirect(303, '/dashboard');
 	},
 	signup: async ({ request, locals, url }) => {
@@ -30,7 +42,13 @@ export const actions: Actions = {
 				weak_password: 'Kata sandi terlalu lemah atau terlalu pendek.',
 				over_email_send_rate_limit: 'Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.',
 				email_address_invalid: 'Alamat email tidak valid.',
-				signup_disabled: 'Pendaftaran sedang ditutup.'
+				signup_disabled: 'Pendaftaran sedang ditutup.',
+				email_address_not_authorized:
+					'Alamat email ini belum diizinkan menerima email dari proyek ini.',
+				over_request_rate_limit: 'Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.',
+				captcha_failed: 'Verifikasi captcha gagal. Coba lagi.',
+				user_already_exists: 'Email ini sudah terdaftar. Coba masuk.',
+				validation_failed: 'Alamat email tidak valid.'
 			};
 			return fail(400, {
 				message:

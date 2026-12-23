@@ -1,15 +1,16 @@
 <script lang="ts">
-	let { form } = $props();
+	let { data, form } = $props();
 </script>
 
 <main id="main" class="auth">
 	<h1>Masuk</h1>
+	{#if data.notice}<p role="status">{data.notice}</p>{/if}
 	{#if form?.message}<p role="status">{form.message}</p>{/if}
 	<form method="POST" action="?/signin">
 		<label>Email <input name="email" type="email" required autocomplete="email" /></label>
 		<label>
 			Kata sandi
-			<input name="password" type="password" required minlength="6" autocomplete="current-password" />
+			<input name="password" type="password" required minlength="8" autocomplete="current-password" />
 		</label>
 		<button type="submit">Masuk</button>
 		<button type="submit" formaction="?/signup" class="ghost">Buat akun</button>
