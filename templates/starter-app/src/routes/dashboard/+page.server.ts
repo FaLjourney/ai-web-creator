@@ -19,10 +19,12 @@ export const actions: Actions = {
 		const title = String(form.get('title') ?? '').trim();
 		const body = String(form.get('body') ?? '').trim();
 		if (!title) return fail(400, { message: 'Judul wajib diisi.' });
+		if (title.length > 200 || body.length > 5000)
+			return fail(400, { message: 'Judul maksimal 200 karakter, isi maksimal 5000 karakter.' });
 		const { error } = await locals.supabase
 			.from('notes')
 			.insert({ user_id: user.id, title, body });
-		if (error) return fail(400, { message: error.message });
+		if (error) return fail(400, { message: 'Catatan tidak bisa disimpan. Coba lagi.' });
 		return { message: 'Catatan ditambah.' };
 	},
 	remove: async ({ request, locals }) => {
@@ -36,7 +38,7 @@ export const actions: Actions = {
 			.delete({ count: 'exact' })
 			.eq('id', id)
 			.eq('user_id', user.id);
-		if (error) return fail(400, { message: error.message });
+		if (error) return fail(400, { message: 'Catatan tidak bisa disimpan. Coba lagi.' });
 		if (!count) return fail(404, { message: 'Catatan tidak ditemukan atau bukan milikmu.' });
 		return { message: 'Catatan dihapus.' };
 	},

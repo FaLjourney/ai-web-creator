@@ -5,10 +5,22 @@ const optional = (value: string | undefined) => value || undefined;
 export const variables = defineEnvVars({
 	PUBLIC_SUPABASE_URL: {
 		public: true,
+		schema: (value: string | undefined) => {
+			if (!value || !/^https?:\/\//.test(value))
+				throw new Error('PUBLIC_SUPABASE_URL harus URL http(s) yang tidak kosong');
+			return value;
+		},
 		description: 'Alamat API Supabase, misalnya http://127.0.0.1:54321'
 	},
 	PUBLIC_SUPABASE_PUBLISHABLE_KEY: {
 		public: true,
+		schema: (value: string | undefined) => {
+			if (!value || !value.startsWith('sb_publishable_'))
+				throw new Error(
+					'PUBLIC_SUPABASE_PUBLISHABLE_KEY harus publishable key (sb_publishable_...), bukan kunci rahasia'
+				);
+			return value;
+		},
 		description: 'Publishable key Supabase (sb_publishable_...)'
 	},
 	PUBLIC_SANITY_PROJECT_ID: {

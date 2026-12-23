@@ -18,3 +18,20 @@ web-creator skill.
 `npm run verify` — typecheck, tests, build, secret/placeholder scan.
 Auth and row-level security behaviour must be verified against a real
 Supabase project with two users; the build gate does not claim them.
+
+## CMS (Sanity, headless)
+
+`/artikel` and `/artikel/[slug]` read published `article` documents from
+Sanity through the public read client. Set `PUBLIC_SANITY_PROJECT_ID` and
+`PUBLIC_SANITY_DATASET` in `.env` (see `docs/sanity-schema.md` for the
+document type to add in Sanity Studio). Unconfigured, the pages show an
+honest empty state. Write tokens never enter this app.
+
+Environment variables are declared in `src/env.ts` and read through
+`$app/env/public`; SvelteKit 3 does not load `.env` into `process.env`.
+Supabase values are validated at startup, including rejecting a secret
+key in the public variable.
+
+Email confirmation links land on `/auth/callback`, which exchanges the
+PKCE code for a session. Register that URL for every origin in Supabase
+Auth > Redirect URLs.

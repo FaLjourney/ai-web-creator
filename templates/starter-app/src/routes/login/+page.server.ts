@@ -23,9 +23,21 @@ export const actions: Actions = {
 		const { error } = await locals.supabase.auth.signUp({
 			email,
 			password,
-			options: { emailRedirectTo: `${url.origin}/dashboard` }
+			options: { emailRedirectTo: `${url.origin}/auth/callback` }
 		});
-		if (error) return fail(400, { message: 'Akun tidak bisa dibuat. Periksa email dan kata sandi, lalu coba lagi.' });
+		if (error) {
+			const messages: Record<string, string> = {
+				weak_password: 'Kata sandi terlalu lemah atau terlalu pendek.',
+				over_email_send_rate_limit: 'Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.',
+				email_address_invalid: 'Alamat email tidak valid.',
+				signup_disabled: 'Pendaftaran sedang ditutup.'
+			};
+			return fail(400, {
+				message:
+					messages[error.code ?? ''] ??
+					'Akun tidak bisa dibuat. Periksa email dan kata sandi, lalu coba lagi.'
+			});
+		}
 		return { message: 'Akun dibuat. Periksa email untuk konfirmasi, atau langsung masuk bila konfirmasi dimatikan.' };
 	}
 };

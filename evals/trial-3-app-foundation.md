@@ -29,3 +29,18 @@ count before claiming success; signup errors in Indonesian; `user_id`
 index in migration. Verified here: `npm run verify` green, dev smoke
 `/` 200, `/login` 200, `/artikel` 200 with honest unconfigured state,
 `/dashboard` 303 to login. Sanity with a real project still unproven.
+
+## v2 local report follow-up (2026-12-23)
+
+v2 ran as shipped; isolation passed again; four v1 fixes proven. New
+important find: article page crashed in browser on duplicate paragraphs
+(each key). Fixed with index key. Also fixed from v2 suggestions: auth
+callback exchanging PKCE code, signup error codes translated, env schema
+validation (empty values and secret key in public variable rejected at
+startup), secret scanner now reads .env files, checks per line, and
+recognizes JWT-shaped keys, migration policy idempotent with
+`(select auth.uid())` and composite index, note length limits and
+generic DB errors, README covers Sanity/env/callback, localhost/og
+warnings in check-app, tar override to 8.1.12. Verified here: verify
+green, scanner fails on planted secret in .env. Real Sanity project
+still unproven.
