@@ -1,8 +1,23 @@
 <script lang="ts">
+	import { beforeNavigate } from '$app/navigation';
+
 	let { data, form } = $props();
+	const berubah = new Set<EventTarget | null>();
+	beforeNavigate(({ type, cancel }) => {
+		if (!berubah.size || document.body.hidden) return;
+		if (type === 'leave' || !confirm('Ada tulisan yang belum disimpan. Tinggalkan halaman ini?'))
+			cancel();
+	});
+	function kirim(e: SubmitEvent) {
+		if (e.defaultPrevented) return;
+		const lain = [...berubah].some((f) => f !== e.target);
+		if (lain && !confirm('Tulisan di form lain belum disimpan dan akan hilang. Lanjutkan?'))
+			e.preventDefault();
+		else berubah.clear();
+	}
 </script>
 
-<main id="main" class="wrap">
+<main id="main" class="wrap" oninput={(e) => berubah.add((e.target as HTMLInputElement).form)} onsubmit={kirim}>
 	<p><a href="/dashboard">← Dashboard</a></p>
 	<h1>Artikel</h1>
 	{#if data.roleError}
@@ -14,6 +29,11 @@
 		</p>
 	{:else}
 		{#if data.notice}<p role="status">{data.notice}</p>{/if}
+		{#if form?.message && form.id && !data.articles.some((a) => a.id === form.id)}
+			<p role="alert">{form.message} Salin tulisanmu dari kotak ini sebelum meninggalkan halaman.</p>
+			<textarea readonly rows="8">{form.title}\n\n{form.body}</textarea>
+		{/if}
+		{#if data.loadFailed}<p role="alert">Daftar artikel tidak bisa dimuat sekarang.</p>{/if}
 		<form method="POST" action="?/save" class="editor">
 			<h2>Artikel baru</h2>
 			{#if form?.message && !form.id}<p role="alert">{form.message}</p>{/if}
@@ -45,7 +65,7 @@
 						</p>
 						<label>Judul <input name="title" required maxlength="200" value={form?.id === article.id ? form.title : article.title} /></label>
 						<label>Ringkasan <input name="excerpt" maxlength="500" value={form?.id === article.id ? form.excerpt : article.excerpt} /></label>
-						{#if article.status === 'draft'}
+						{#if article.status === 'draft' && !article.published_at}
 							<label>Slug <input name="slug" maxlength="80" value={form?.id === article.id ? form.slug : article.slug} /></label>
 						{/if}
 						<label>Isi <textarea name="body" rows="6" maxlength="50000">{form?.id === article.id ? form.body : article.body}</textarea></label>
@@ -58,7 +78,7 @@
 						</label>
 						<button type="submit">Simpan perubahan</button>
 					</form>
-					<form method="POST" action="?/remove" onsubmit={(e) => { if (!confirm('Hapus artikel ini?')) e.preventDefault(); }}>
+					<form method="POST" action="?/remove" onsubmit={(e) => { if (!confirm(`Hapus artikel "${article.title}"?`)) e.preventDefault(); }}>
 						<input type="hidden" name="id" value={article.id} />
 						<button class="ghost" type="submit" aria-label="Hapus {article.title}">Hapus</button>
 					</form>

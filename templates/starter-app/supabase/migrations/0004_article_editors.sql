@@ -28,7 +28,12 @@ begin
 	-- Copy once, known roles only: re-running must not resurrect editors
 	-- who were removed, and a foreign profiles table must not break this.
 	if to_regclass('public.profiles') is not null
-		and not exists (select 1 from public.article_editors) then
+		and not exists (select 1 from public.article_editors)
+		and not exists (
+			select 1 from pg_attribute
+			where attrelid = to_regclass('public.profiles') and attnum > 0
+				and not attisdropped and attname not in ('id', 'role')
+		) then
 		insert into public.article_editors (id, role)
 		select id, role from public.profiles
 		where role in ('admin', 'author')

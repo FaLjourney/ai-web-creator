@@ -18,14 +18,14 @@ const secretPatterns = [
 ];
 (function walk(dir) {
 	for (const e of readdirSync(dir, { withFileTypes: true })) {
-		if (['node_modules', '.svelte-kit', 'build', '.vercel', '.git'].includes(e.name)) continue;
+		if (['node_modules', '.svelte-kit', 'build', '.vercel', '.git', '.temp', '.branches'].includes(e.name)) continue;
 		const p = join(dir, e.name);
 		if (e.isDirectory()) walk(p);
-		else if (
+		else if (e.isFile() &&
 			!/(\.png|\.jpg|\.jpeg|\.webp|\.gif|\.ico|\.woff2?|\.zip|\.lock)$/.test(e.name) &&
 			e.name !== 'check-app.mjs'
 		) {
-			const lines = readFileSync(p, 'utf8').split('\n');
+			const lines = readFileSync(p, 'utf8').replaceAll('\0', '').split('\n');
 			for (const [i, line] of lines.entries()) {
 				for (const re of secretPatterns) {
 					if (!re.test(line)) continue;
@@ -40,7 +40,7 @@ const secretPatterns = [
 					}
 					errors.push(`${p.slice(root.length + 1)}:${i + 1}: possible secret (${re})`);
 				}
-				if (/__SITE_[A-Z]+__/.test(line) && !p.includes('scripts'))
+				if (/__SITE_[A-Z]+__/.test(line))
 					errors.push(`${p.slice(root.length + 1)}:${i + 1}: unreplaced __SITE_*__ placeholder`);
 			}
 		}

@@ -13,7 +13,7 @@ web-creator skill.
    already run; add a new numbered file.
 3. Copy `.env.example` to `.env` and fill the public URL and
    publishable key. Never put the secret/service-role key in the repo.
-4. `npm install && npm run dev`
+4. `npm install`, then `npm run dev` (two commands; Windows PowerShell 5.1 rejects `&&`)
 
 ## Verify
 
@@ -45,8 +45,13 @@ tables (`article_editors`, `is_article_admin()`) and carries editors
 over from the earlier `profiles` table.
 
 First admin: after registering, promote yourself with the SQL in the
-header of migration 0004 (it writes to `article_editors`). Do not run
+header of migration 0004 (it writes to `article_editors`; no row returned means that email is not registered yet). Do not run
 migration 0003 again on its own after 0004; it would point article
 policies back at the old `is_admin()`. Do not install into a Supabase
 project another app already uses if it has `profiles` or `is_admin()`
 objects; one app, one project.
+
+If the editor opens but every save is rejected after an upgrade, run
+migration 0004 once more; an earlier re-run of 0003 alone points article
+policies back at the old function. When updating an existing install,
+keep your own `.env`; do not overwrite it with the example values.

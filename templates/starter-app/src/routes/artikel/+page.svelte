@@ -17,10 +17,10 @@
 				</li>
 			{/each}
 		</ul>
-		<nav>
+		{#if data.page > 1 || data.hasNext}<nav aria-label="Halaman artikel">
 			{#if data.page > 1}<a href="/artikel?page={data.page - 1}">← Lebih baru</a>{/if}
 			{#if data.hasNext}<a href="/artikel?page={data.page + 1}">Lebih lama →</a>{/if}
-		</nav>
+		</nav>{/if}
 	{/if}
 </main>
 

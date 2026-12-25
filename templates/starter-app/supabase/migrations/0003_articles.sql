@@ -1,5 +1,13 @@
 -- Built-in CMS: articles with draft/published state, admin-only writing,
 -- public reading of published rows only. Local-first; no external CMS.
+do $$ begin
+	if to_regclass('public.articles') is null
+		and (to_regclass('public.profiles') is not null
+			or to_regprocedure('public.is_admin()') is not null) then
+		raise exception 'profiles atau is_admin() milik aplikasi lain sudah ada. Pakai proyek Supabase sendiri.';
+	end if;
+end $$;
+
 create table if not exists public.profiles (
 	id uuid primary key references auth.users (id) on delete cascade,
 	role text not null default 'author' check (role in ('admin', 'author'))

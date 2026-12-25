@@ -6,15 +6,15 @@
 	const canonical = $derived(
 		site.url.replace(/\/$/, '') +
 			page.url.pathname +
-			(page.url.pathname === '/artikel' && page.url.searchParams.get('page')
-				? `?page=${page.url.searchParams.get('page')}`
-				: '')
+			(page.url.pathname === '/artikel' && page.data.page > 1 ? `?page=${page.data.page}` : '')
 	);
 	const article = $derived(page.data.article);
 	const title = $derived(article?.title ?? page.data.title ?? site.name);
 	const description = $derived(article?.excerpt || site.description);
 
 	let { children } = $props();
+	let sentForm: EventTarget | null = null;
+	let sentAt = 0;
 </script>
 
 <svelte:head>
@@ -28,6 +28,22 @@
 	<meta name="twitter:card" content="summary_large_image" />
 	{#if page.status < 400}<link rel="canonical" href={canonical} />{/if}
 </svelte:head>
+
+<svelte:window
+	onsubmit={(e) => {
+		if (e.defaultPrevented) return;
+		if (e.target === sentForm && Date.now() - sentAt < 10_000) return e.preventDefault();
+		sentForm = e.target;
+		sentAt = Date.now();
+	}}
+	onpageshow={(e) => {
+		sentForm = null;
+		if (e.persisted && location.pathname.startsWith('/dashboard')) {
+			document.body.hidden = true;
+			location.reload();
+		}
+	}}
+/>
 
 <a class="skip" href="#main">Lewati ke konten</a>
 {@render children()}

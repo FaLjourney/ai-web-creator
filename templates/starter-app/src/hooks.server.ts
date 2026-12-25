@@ -24,17 +24,20 @@ export const handle: Handle = async ({ event, resolve }) => {
 		const {
 			data: { session }
 		} = await event.locals.supabase.auth.getSession();
-		if (!session) return { session: null, user: null };
+		if (!session) return { session: null, user: null, authError: false };
 		const {
 			data: { user },
 			error
 		} = await event.locals.supabase.auth.getUser();
-		if (error || !user) return { session: null, user: null };
-		return { session, user };
+		if (error || !user) return { session: null, user: null, authError: Boolean(error && !error.code) };
+		return { session, user, authError: false };
 	};
 
-	return resolve(event, {
+	const response = await resolve(event, {
 		filterSerializedResponseHeaders: (name) =>
 			name === 'content-range' || name === 'x-supabase-api-version'
 	});
+	if (event.url.pathname.startsWith('/dashboard'))
+		response.headers.set('cache-control', 'private, no-store');
+	return response;
 };

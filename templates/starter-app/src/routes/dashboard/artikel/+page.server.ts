@@ -5,31 +5,41 @@ import type { Actions, PageServerLoad } from './$types';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function requireAdmin(locals: App.Locals) {
-	const { user } = await locals.safeGetSession();
+	const { user, authError } = await locals.safeGetSession();
 	if (!user) redirect(303, '/login');
 	const { data, error } = await locals.supabase
 		.from('article_editors')
 		.select('role')
 		.eq('id', user.id)
 		.maybeSingle();
-	return { user, isAdmin: data?.role === 'admin', roleError: Boolean(error) };
+	return { user, authError, isAdmin: data?.role === 'admin', roleError: Boolean(error) };
 }
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const { isAdmin, roleError } = await requireAdmin(locals);
-	if (!isAdmin) return { title: 'Kelola artikel', isAdmin, roleError, notice: null, articles: [] as Article[] };
-	const { data } = await locals.supabase
+	if (!isAdmin) return { title: 'Kelola artikel', isAdmin, roleError, notice: null, loadFailed: false, articles: [] as Article[] };
+	const { data, error: loadError } = await locals.supabase
 		.from('articles')
 		.select('id, slug, title, excerpt, body, status, published_at')
 		.order('created_at', { ascending: false });
-	return { title: 'Kelola artikel', isAdmin, roleError, notice: url.searchParams.get('pesan'), articles: (data ?? []) as Article[] };
+	return { title: 'Kelola artikel', isAdmin, roleError, notice: ({ terbit: 'Artikel diterbitkan.', draf: 'Draft disimpan.', hapus: 'Artikel dihapus.' } as Record<string,string>)[url.searchParams.get('pesan') ?? ''] ?? null, loadFailed: Boolean(loadError), articles: (data ?? []) as Article[] };
 };
 
 export const actions: Actions = {
 	save: async ({ request, locals }) => {
-		const { isAdmin } = await requireAdmin(locals);
-		if (!isAdmin) return fail(403, { message: 'Hanya admin yang bisa menulis artikel.', id: '', title: '', excerpt: '', body: '', status: 'draft', slug: '' });
 		const form = await request.formData();
+		const { isAdmin, authError } = await requireAdmin(locals);
+		if (authError) return fail(503, { message: 'Layanan login tidak bisa dihubungi. Tulisanmu tetap di form ini, coba simpan lagi sebentar lagi.', id: String(form.get('id') ?? ''), title: String(form.get('title') ?? ''), excerpt: String(form.get('excerpt') ?? ''), body: String(form.get('body') ?? ''), status: form.get('status') === 'published' ? 'published' : 'draft', slug: String(form.get('slug') ?? '') });
+		if (!isAdmin)
+			return fail(403, {
+				message: 'Hanya admin yang bisa menulis artikel.',
+				id: String(form.get('id') ?? ''),
+				title: String(form.get('title') ?? ''),
+				excerpt: String(form.get('excerpt') ?? ''),
+				body: String(form.get('body') ?? ''),
+				status: form.get('status') === 'published' ? 'published' : 'draft',
+				slug: String(form.get('slug') ?? '')
+			});
 		const id = String(form.get('id') ?? '');
 		const title = String(form.get('title') ?? '').trim();
 		const excerpt = String(form.get('excerpt') ?? '').trim();
@@ -110,7 +120,7 @@ export const actions: Actions = {
 		}
 		redirect(
 			303,
-			`/dashboard/artikel?pesan=${encodeURIComponent(status === 'published' ? 'Artikel diterbitkan.' : 'Draft disimpan.')}`
+			`/dashboard/artikel?pesan=${status === 'published' ? 'terbit' : 'draf'}#main`
 		);
 	},
 	remove: async ({ request, locals }) => {
@@ -125,6 +135,6 @@ export const actions: Actions = {
 			.eq('id', id);
 		if (error) return fail(400, { message: 'Artikel tidak bisa dihapus. Coba lagi.', id: '', title: '', excerpt: '', body: '', status: 'draft', slug: '' });
 		if (!count) return fail(404, { message: 'Artikel tidak ditemukan.', id: '', title: '', excerpt: '', body: '', status: 'draft', slug: '' });
-		return { message: 'Artikel dihapus.', id: '', title: '', excerpt: '', body: '', status: 'draft', slug: '' };
+		redirect(303, '/dashboard/artikel?pesan=hapus#main');
 	}
 };

@@ -16,17 +16,38 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	};
 };
 
+// Per-visitor throttle: Supabase rate-limits by IP and every request here
+// comes from this server, so one attacker could exhaust everyone's quota.
+// shortcut: in-memory per process; move to the database with several servers.
+const sends = new Map<string, number[]>();
+function tooOften(address: string) {
+	const now = Date.now();
+	const recent = (sends.get(address) ?? []).filter((t) => t > now - 5 * 60_000);
+	if (recent.length >= 20) return true;
+	if (sends.size > 10_000) sends.clear();
+	sends.set(address, [...recent, now]);
+	return false;
+}
+const throttle = (getClientAddress: () => string, email: string) =>
+	tooOften(getClientAddress())
+		? fail(429, { email, message: 'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.' })
+		: null;
+
 export const actions: Actions = {
-	signin: async ({ request, locals }) => {
+	signin: async ({ request, locals, getClientAddress }) => {
 		const form = await request.formData();
 		const email = String(form.get('email') ?? '');
 		const password = String(form.get('password') ?? '');
+		const limited = throttle(getClientAddress, email);
+		if (limited) return limited;
 		const { error } = await locals.supabase.auth.signInWithPassword({ email, password });
 		if (error)
 			return fail(400, {
 				email,
 				message:
-					error.code === 'email_not_confirmed'
+					error.code === 'over_request_rate_limit'
+						? 'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.'
+						: error.code === 'email_not_confirmed'
 						? 'Email belum dikonfirmasi. Buka tautan konfirmasi di emailmu dulu.'
 						: error.status === 0 || !error.code
 							? 'Tidak bisa menghubungi layanan masuk. Coba lagi sebentar lagi.'
@@ -34,10 +55,12 @@ export const actions: Actions = {
 			});
 		redirect(303, '/dashboard');
 	},
-	signup: async ({ request, locals, url }) => {
+	signup: async ({ request, locals, url, getClientAddress }) => {
 		const form = await request.formData();
 		const email = String(form.get('email') ?? '');
 		const password = String(form.get('password') ?? '');
+		const limited = throttle(getClientAddress, email);
+		if (limited) return limited;
 		const { error } = await locals.supabase.auth.signUp({
 			email,
 			password,
@@ -57,17 +80,21 @@ export const actions: Actions = {
 				validation_failed: 'Email atau kata sandi tidak memenuhi syarat. Periksa keduanya.'
 			};
 			return fail(400, {
-				message:
-					messages[error.code ?? ''] ??
-					'Akun tidak bisa dibuat. Periksa email dan kata sandi, lalu coba lagi.'
+				email,
+				message: !error.code
+					? 'Tidak bisa menghubungi layanan pendaftaran. Coba lagi sebentar lagi.'
+					: (messages[error.code ?? ''] ??
+					'Akun tidak bisa dibuat. Periksa email dan kata sandi, lalu coba lagi.')
 			});
 		}
 		return { message: 'Akun dibuat. Periksa email untuk konfirmasi, atau langsung masuk bila konfirmasi dimatikan.' };
 	},
-	resend: async ({ request, locals, url }) => {
+	resend: async ({ request, locals, url, getClientAddress }) => {
 		const form = await request.formData();
 		const email = String(form.get('email') ?? '');
-		if (!email) return fail(400, { message: 'Isi email untuk mengirim ulang konfirmasi.' });
+		if (!email) return fail(400, { email, message: 'Isi email untuk mengirim ulang konfirmasi.' });
+		const limited = throttle(getClientAddress, email);
+		if (limited) return limited;
 		const { error } = await locals.supabase.auth.resend({
 			type: 'signup',
 			email,

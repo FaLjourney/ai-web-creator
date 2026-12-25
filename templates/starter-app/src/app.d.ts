@@ -4,7 +4,7 @@ declare global {
 	namespace App {
 		interface Locals {
 			supabase: SupabaseClient;
-			safeGetSession: () => Promise<{ session: Session | null; user: User | null }>;
+			safeGetSession: () => Promise<{ session: Session | null; user: User | null; authError: boolean }>;
 		}
 	}
 }

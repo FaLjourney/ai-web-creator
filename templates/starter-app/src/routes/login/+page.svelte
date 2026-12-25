@@ -7,7 +7,7 @@
 	{#if data.notice}<p role="status">{data.notice}</p>{/if}
 	{#if form?.message}<p role="status">{form.message}</p>{/if}
 	<form method="POST" action="?/signin">
-		<label>Email <input name="email" type="email" required autocomplete="email" value={form?.email ?? ''} /></label>
+		<label>Email <input name="email" type="email" required autocomplete="email" value={form?.email} /></label>
 		<label>
 			Kata sandi
 			<input name="password" type="password" required minlength="8" autocomplete="current-password" />

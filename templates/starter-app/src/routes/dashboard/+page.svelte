@@ -17,7 +17,7 @@
 	{#if form?.message}<p role="status">{form.message}</p>{/if}
 
 	<form method="POST" action="?/add" class="add">
-		<label>Judul <input name="title" required maxlength="200" value={form?.title ?? ''} /></label>
+		<label>Judul <input name="title" required maxlength="200" value={form?.title} /></label>
 		<label>Isi <textarea name="body" rows="3" maxlength="5000">{form?.body ?? ''}</textarea></label>
 		<button type="submit">Tambah catatan</button>
 	</form>
@@ -29,13 +29,13 @@
 					<h2>{note.title}</h2>
 					{#if note.body}<p>{note.body}</p>{/if}
 				</div>
-				<form method="POST" action="?/remove">
+				<form method="POST" action="?/remove" onsubmit={(e) => { if (!confirm(`Hapus catatan "${note.title}"?`)) e.preventDefault(); }}>
 					<input type="hidden" name="id" value={note.id} />
-					<button class="ghost" type="submit">Hapus</button>
+					<button class="ghost" type="submit" aria-label="Hapus {note.title}">Hapus</button>
 				</form>
 			</li>
 		{:else}
-			<li><p class="muted">Belum ada catatan.</p></li>
+			{#if data.loadError}<li><p class="muted">Catatan tidak bisa dimuat sekarang.</p></li>{:else}<li><p class="muted">Belum ada catatan.</p></li>{/if}
 		{/each}
 	</ul>
 </main>
@@ -108,6 +108,7 @@
 		font-size: 1.1rem;
 	}
 	.notes p {
+		white-space: pre-line;
 		margin: 0;
 		color: var(--muted);
 	}

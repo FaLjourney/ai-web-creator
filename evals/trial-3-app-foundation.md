@@ -117,3 +117,20 @@ publishable-key shape, scanner all-text-files with extra secret
 patterns and localhost allowance, 503 vs 404 distinctions, per-page
 titles, error page, overflow-wrap, login email refill, aria labels,
 httpOnly session cookie, slug locked once ever published. Verify green.
+
+## v8 local report follow-up (2026-12-26)
+
+v7 important finds proven handled. New important finds fixed in v9:
+back-button leak of previous account's dashboard (no-store on
+/dashboard plus bfcache reload), one-request server crash from cookie
+writes after response (setAll guarded), verify failing while local
+Supabase runs (scanner skips supabase/.temp and .branches). Also:
+shared-project migration guard in 0003 and two-column check in 0004,
+editor failure message fallback with copy box and auth-outage refill,
+success message anchor, double-submit guard, slug column hidden once
+ever published, unsaved-work navigation guard, pesan codes instead of
+free text, delete confirmations with titles, rate-limit and outage
+branches, layout session fetch removed, pagination canonical/order/nav,
+scanner hardening, env trim/includes/URL parse, per-visitor login
+throttle (Supabase limits by server IP), error page titles, overflow
+wrap. Zip no longer carries .env. Verify green.
