@@ -27,7 +27,7 @@ Supabase project with two users; the build gate does not claim them.
 `articles` table; row-level security hides drafts from everyone except
 admins. Writing happens at `/dashboard/artikel` behind an explicit
 admin role in `article_editors` — promote the first admin with the SQL in
-migration 0003. No external CMS account, works fully on a local
+migration 0004. No external CMS account, works fully on a local
 Supabase.
 
 Environment variables are declared in `src/env.ts` and read through
@@ -43,3 +43,10 @@ Upgrading an existing database: run new numbered migrations in order;
 never edit one that already ran. Migration 0004 namespaces the CMS
 tables (`article_editors`, `is_article_admin()`) and carries editors
 over from the earlier `profiles` table.
+
+First admin: after registering, promote yourself with the SQL in the
+header of migration 0004 (it writes to `article_editors`). Do not run
+migration 0003 again on its own after 0004; it would point article
+policies back at the old `is_admin()`. Do not install into a Supabase
+project another app already uses if it has `profiles` or `is_admin()`
+objects; one app, one project.

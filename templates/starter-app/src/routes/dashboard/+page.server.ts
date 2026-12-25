@@ -9,6 +9,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		.select('id, title, body, created_at')
 		.order('created_at', { ascending: false });
 	return {
+		title: 'Dashboard',
 		email: user.email,
 		notes: notes ?? [],
 		loadError: error ? 'Catatan tidak bisa dimuat. Periksa migrasi database sudah dijalankan.' : null
@@ -53,7 +54,7 @@ export const actions: Actions = {
 		return { message: 'Catatan dihapus.' };
 	},
 	signout: async ({ locals }) => {
-		await locals.supabase.auth.signOut();
+		await locals.supabase.auth.signOut({ scope: 'local' });
 		redirect(303, '/');
 	}
 };

@@ -1,6 +1,13 @@
--- Namespace the CMS objects so installing into a shared Supabase project
--- cannot overwrite another app's profiles table or is_admin() function.
+-- Namespace the CMS objects: article_editors and is_article_admin().
 -- Runs after 0003 on fresh installs and upgrades v5 databases in place.
+-- WARNING: 0003 itself creates public.profiles and public.is_admin().
+-- Do not run these migrations in a Supabase project another app already
+-- uses with objects of those names; use one project per app.
+--
+-- Promote the first admin by hand after registering, e.g.:
+-- insert into public.article_editors (id, role)
+-- select id, 'admin' from auth.users where email = 'you@example.com'
+-- on conflict (id) do update set role = 'admin';
 create table if not exists public.article_editors (
 	id uuid primary key references auth.users (id) on delete cascade,
 	role text not null default 'author' check (role in ('admin', 'author'))
@@ -18,9 +25,13 @@ create policy "users read own profile"
 -- Carry editors over from the v5 profiles table when it exists.
 do $$
 begin
-	if to_regclass('public.profiles') is not null then
+	-- Copy once, known roles only: re-running must not resurrect editors
+	-- who were removed, and a foreign profiles table must not break this.
+	if to_regclass('public.profiles') is not null
+		and not exists (select 1 from public.article_editors) then
 		insert into public.article_editors (id, role)
 		select id, role from public.profiles
+		where role in ('admin', 'author')
 		on conflict (id) do nothing;
 	end if;
 end $$;

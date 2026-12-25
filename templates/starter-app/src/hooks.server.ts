@@ -11,7 +11,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 				getAll: () => event.cookies.getAll(),
 				setAll: (cookiesToSet) => {
 					for (const { name, value, options } of cookiesToSet) {
-						event.cookies.set(name, value, { ...options, path: '/' });
+						event.cookies.set(name, value, { ...options, path: '/', httpOnly: true });
 					}
 				}
 			}

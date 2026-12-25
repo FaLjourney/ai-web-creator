@@ -19,7 +19,7 @@
 		margin-inline: auto;
 		padding: 3rem 1.25rem var(--space-section);
 	}
-	p { white-space: pre-line; }
+	p { white-space: pre-line; overflow-wrap: anywhere; }
 	.excerpt {
 		color: var(--muted);
 		font-size: 1.1rem;

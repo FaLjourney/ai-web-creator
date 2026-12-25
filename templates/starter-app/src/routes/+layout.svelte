@@ -3,9 +3,15 @@
 	import { page } from '$app/state';
 	import { site } from '#lib/site.ts';
 
-	const canonical = $derived(site.url.replace(/\/$/, '') + page.url.pathname);
+	const canonical = $derived(
+		site.url.replace(/\/$/, '') +
+			page.url.pathname +
+			(page.url.pathname === '/artikel' && page.url.searchParams.get('page')
+				? `?page=${page.url.searchParams.get('page')}`
+				: '')
+	);
 	const article = $derived(page.data.article);
-	const title = $derived(article?.title ?? site.name);
+	const title = $derived(article?.title ?? page.data.title ?? site.name);
 	const description = $derived(article?.excerpt || site.description);
 
 	let { children } = $props();

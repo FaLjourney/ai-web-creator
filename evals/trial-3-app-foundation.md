@@ -102,3 +102,18 @@ limit mapping, draft link removed, article head via layout data with no
 canonical on errors, random slug fallback and đ/ø/æ mapping, slug
 editable while draft, exact JWT shape in env, article pagination,
 pre-line paragraphs. Verify green here.
+
+## v7 local report follow-up (2026-12-25)
+
+v6 important finds proven fixed. New important finds fixed in v8:
+admin promotion SQL moved to 0004 header/README/editor text; 0004
+copies known roles once only and README warns against shared projects;
+migration 0005 grants table privileges explicitly (newer Supabase no
+longer auto-grants); sign-out uses local scope so the session dies on
+this device even when Supabase is unreachable. Also: editor refill
+status/slug with in-form message and anchor, typed-slug validation,
+PRG redirect after save, integer pagination with hasNext and canonical,
+publishable-key shape, scanner all-text-files with extra secret
+patterns and localhost allowance, 503 vs 404 distinctions, per-page
+titles, error page, overflow-wrap, login email refill, aria labels,
+httpOnly session cookie, slug locked once ever published. Verify green.

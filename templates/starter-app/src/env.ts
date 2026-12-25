@@ -17,7 +17,7 @@ export const variables = defineEnvVars({
 				throw new Error('PUBLIC_SUPABASE_PUBLISHABLE_KEY belum diisi nilai sebenarnya');
 			if (value.startsWith('sb_secret_'))
 				throw new Error('Itu kunci rahasia. Variabel publik hanya boleh publishable key.');
-			if (value.startsWith('sb_publishable_')) return value;
+			if (/^sb_publishable_[A-Za-z0-9_-]{10,}$/.test(value)) return value;
 			// Legacy anon keys are JWTs; the service_role key is one too.
 			// Only role=anon may be public.
 			try {

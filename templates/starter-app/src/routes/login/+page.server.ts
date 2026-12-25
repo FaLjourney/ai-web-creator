@@ -6,6 +6,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	if (user) redirect(303, '/dashboard');
 	const konfirmasi = url.searchParams.get('konfirmasi');
 	return {
+		title: 'Masuk',
 		notice:
 			konfirmasi === 'kedaluwarsa'
 				? 'Tautan konfirmasi sudah tidak berlaku. Coba masuk dulu; bila belum terkonfirmasi, kirim ulang di bawah.'
@@ -23,10 +24,13 @@ export const actions: Actions = {
 		const { error } = await locals.supabase.auth.signInWithPassword({ email, password });
 		if (error)
 			return fail(400, {
+				email,
 				message:
 					error.code === 'email_not_confirmed'
 						? 'Email belum dikonfirmasi. Buka tautan konfirmasi di emailmu dulu.'
-						: 'Email atau kata sandi tidak cocok.'
+						: error.status === 0 || !error.code
+							? 'Tidak bisa menghubungi layanan masuk. Coba lagi sebentar lagi.'
+							: 'Email atau kata sandi tidak cocok.'
 			});
 		redirect(303, '/dashboard');
 	},

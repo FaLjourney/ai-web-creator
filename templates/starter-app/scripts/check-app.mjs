@@ -22,14 +22,13 @@ const secretPatterns = [
 		const p = join(dir, e.name);
 		if (e.isDirectory()) walk(p);
 		else if (
-			(/\.(ts|svelte|js|mjs|json|md|sql|example|yml|yaml|toml)$/.test(e.name) || /^\.env(\..+)?$/.test(e.name) || e.name === '.npmrc') &&
+			!/(\.png|\.jpg|\.jpeg|\.webp|\.gif|\.ico|\.woff2?|\.zip|\.lock)$/.test(e.name) &&
 			e.name !== 'check-app.mjs'
 		) {
 			const lines = readFileSync(p, 'utf8').split('\n');
 			for (const [i, line] of lines.entries()) {
 				for (const re of secretPatterns) {
 					if (!re.test(line)) continue;
-					if (/^\s*(#|\/\/|<!--)/.test(line) && /never|jangan/i.test(line)) continue;
 					if (re.source.startsWith('eyJ')) {
 						let bad = false;
 						for (const t of line.matchAll(/eyJ[A-Za-z0-9_-]+\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+/g)) {

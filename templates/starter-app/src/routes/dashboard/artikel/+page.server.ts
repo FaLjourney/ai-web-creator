@@ -15,20 +15,20 @@ async function requireAdmin(locals: App.Locals) {
 	return { user, isAdmin: data?.role === 'admin', roleError: Boolean(error) };
 }
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, url }) => {
 	const { isAdmin, roleError } = await requireAdmin(locals);
-	if (!isAdmin) return { isAdmin, roleError, articles: [] as Article[] };
+	if (!isAdmin) return { title: 'Kelola artikel', isAdmin, roleError, notice: null, articles: [] as Article[] };
 	const { data } = await locals.supabase
 		.from('articles')
 		.select('id, slug, title, excerpt, body, status, published_at')
 		.order('created_at', { ascending: false });
-	return { isAdmin, roleError, articles: (data ?? []) as Article[] };
+	return { title: 'Kelola artikel', isAdmin, roleError, notice: url.searchParams.get('pesan'), articles: (data ?? []) as Article[] };
 };
 
 export const actions: Actions = {
 	save: async ({ request, locals }) => {
 		const { isAdmin } = await requireAdmin(locals);
-		if (!isAdmin) return fail(403, { message: 'Hanya admin yang bisa menulis artikel.', id: '', title: '', excerpt: '', body: '', status: 'draft' });
+		if (!isAdmin) return fail(403, { message: 'Hanya admin yang bisa menulis artikel.', id: '', title: '', excerpt: '', body: '', status: 'draft', slug: '' });
 		const form = await request.formData();
 		const id = String(form.get('id') ?? '');
 		const title = String(form.get('title') ?? '').trim();
@@ -39,9 +39,14 @@ export const actions: Actions = {
 			.trim();
 		const status = form.get('status') === 'published' ? 'published' : 'draft';
 		const slugInput = String(form.get('slug') ?? '').trim();
-		const refill = { id, title, excerpt, body, status };
+		const refill = { id, title, excerpt, body, status, slug: slugInput };
 		if (id && !UUID.test(id)) return fail(404, { message: 'Artikel tidak ditemukan.', ...refill });
 		if (!title) return fail(400, { message: 'Judul wajib diisi.', ...refill });
+		if (slugInput && !/[a-z0-9]/i.test(slugInput.normalize('NFD').replace(/[̀-ͯ]/g, '')))
+			return fail(400, {
+				message: 'Slug hanya boleh huruf a-z, angka, dan tanda hubung.',
+				...refill
+			});
 		if ([...title].length > 200 || [...excerpt].length > 500 || [...body].length > 50000)
 			return fail(400, { message: 'Judul, ringkasan, atau isi melebihi batas.', ...refill });
 
@@ -58,7 +63,10 @@ export const actions: Actions = {
 				.from('articles')
 				.update(
 					{
-						slug: existing.status === 'draft' && slugInput ? slugify(slugInput) : existing.slug,
+						slug:
+							existing.status === 'draft' && !existing.published_at && slugInput
+								? slugify(slugInput)
+								: existing.slug,
 						title,
 						excerpt,
 						body,
@@ -93,25 +101,30 @@ export const actions: Actions = {
 				return fail(400, {
 					message:
 						error.code === '23505'
-							? 'Slug dari judul ini sudah dipakai artikel lain. Ubah judulnya sedikit.'
+							? slugInput
+								? 'Slug itu sudah dipakai artikel lain. Ubah slugnya.'
+								: 'Slug dari judul ini sudah dipakai artikel lain. Ubah judulnya sedikit.'
 							: 'Artikel tidak bisa disimpan. Coba lagi.',
 					...refill
 				});
 		}
-		return { message: status === 'published' ? 'Artikel diterbitkan.' : 'Draft disimpan.', id: '', title: '', excerpt: '', body: '', status: 'draft' };
+		redirect(
+			303,
+			`/dashboard/artikel?pesan=${encodeURIComponent(status === 'published' ? 'Artikel diterbitkan.' : 'Draft disimpan.')}`
+		);
 	},
 	remove: async ({ request, locals }) => {
 		const { isAdmin } = await requireAdmin(locals);
-		if (!isAdmin) return fail(403, { message: 'Hanya admin yang bisa menghapus artikel.', id: '', title: '', excerpt: '', body: '', status: 'draft' });
+		if (!isAdmin) return fail(403, { message: 'Hanya admin yang bisa menghapus artikel.', id: '', title: '', excerpt: '', body: '', status: 'draft', slug: '' });
 		const form = await request.formData();
 		const id = String(form.get('id') ?? '');
-		if (!UUID.test(id)) return fail(404, { message: 'Artikel tidak ditemukan.', id: '', title: '', excerpt: '', body: '', status: 'draft' });
+		if (!UUID.test(id)) return fail(404, { message: 'Artikel tidak ditemukan.', id: '', title: '', excerpt: '', body: '', status: 'draft', slug: '' });
 		const { error, count } = await locals.supabase
 			.from('articles')
 			.delete({ count: 'exact' })
 			.eq('id', id);
-		if (error) return fail(400, { message: 'Artikel tidak bisa dihapus. Coba lagi.', id: '', title: '', excerpt: '', body: '', status: 'draft' });
-		if (!count) return fail(404, { message: 'Artikel tidak ditemukan.', id: '', title: '', excerpt: '', body: '', status: 'draft' });
-		return { message: 'Artikel dihapus.', id: '', title: '', excerpt: '', body: '', status: 'draft' };
+		if (error) return fail(400, { message: 'Artikel tidak bisa dihapus. Coba lagi.', id: '', title: '', excerpt: '', body: '', status: 'draft', slug: '' });
+		if (!count) return fail(404, { message: 'Artikel tidak ditemukan.', id: '', title: '', excerpt: '', body: '', status: 'draft', slug: '' });
+		return { message: 'Artikel dihapus.', id: '', title: '', excerpt: '', body: '', status: 'draft', slug: '' };
 	}
 };

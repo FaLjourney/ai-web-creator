@@ -7,7 +7,7 @@
 	{#if data.failed}
 		<p>Artikel tidak bisa dimuat sekarang. Coba lagi sebentar lagi.</p>
 	{:else if data.articles.length === 0}
-		<p>Belum ada artikel terbit.</p>
+		{#if data.page > 1}<p>Halaman ini kosong. <a href="/artikel">Kembali ke halaman pertama</a></p>{:else}<p>Belum ada artikel terbit.</p>{/if}
 	{:else}
 		<ul>
 			{#each data.articles as article, i (i)}
@@ -19,7 +19,7 @@
 		</ul>
 		<nav>
 			{#if data.page > 1}<a href="/artikel?page={data.page - 1}">← Lebih baru</a>{/if}
-			{#if data.articles.length === 50}<a href="/artikel?page={data.page + 1}">Lebih lama →</a>{/if}
+			{#if data.hasNext}<a href="/artikel?page={data.page + 1}">Lebih lama →</a>{/if}
 		</nav>
 	{/if}
 </main>
