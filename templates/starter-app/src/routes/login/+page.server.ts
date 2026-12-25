@@ -8,7 +8,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	return {
 		notice:
 			konfirmasi === 'kedaluwarsa'
-				? 'Tautan konfirmasi sudah kedaluwarsa. Kirim ulang email konfirmasi di bawah.'
+				? 'Tautan konfirmasi sudah tidak berlaku. Coba masuk dulu; bila belum terkonfirmasi, kirim ulang di bawah.'
 				: konfirmasi === 'gagal'
 					? 'Tautan konfirmasi tidak bisa dipakai di browser ini. Emailmu mungkin sudah terkonfirmasi, coba masuk langsung.'
 					: null
@@ -69,7 +69,13 @@ export const actions: Actions = {
 			email,
 			options: { emailRedirectTo: `${url.origin}/auth/callback` }
 		});
-		if (error) return fail(400, { message: 'Email konfirmasi tidak bisa dikirim sekarang.' });
-		return { message: 'Email konfirmasi dikirim ulang. Periksa kotak masukmu.' };
+		if (error)
+			return fail(400, {
+				message:
+					error.code === 'over_email_send_rate_limit'
+						? 'Terlalu banyak email terkirim. Tunggu sebentar, lalu coba lagi.'
+						: 'Email konfirmasi tidak bisa dikirim sekarang.'
+			});
+		return { message: 'Bila email ini terdaftar dan belum dikonfirmasi, tautan konfirmasi dikirim ulang.' };
 	}
 };

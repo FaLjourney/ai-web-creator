@@ -87,3 +87,18 @@ confirmation message plus resend action; UUID validation and delete
 confirmation; article head title/description; list query without body,
 limited. Verify green here; editor runtime proof still pending a
 separate local Supabase project.
+
+## v6 local report follow-up (2026-12-25)
+
+CMS editor proven in the browser on the shared local database; article
+RLS, paragraphs, slug/date preservation, delete confirmation all
+verified by Naufal's local test. Important finds fixed: 0003 restored
+to v5 content and 0004 added to namespace CMS objects and carry editors
+over (editing a run migration was the same mistake as v3); secret
+scanner anon exemption is per-token and pattern-scoped (negative test:
+anon + sb_secret on one line now fails); failed edit refill returns to
+its own form by id. Also: neutral resend/expired messages with rate
+limit mapping, draft link removed, article head via layout data with no
+canonical on errors, random slug fallback and đ/ø/æ mapping, slug
+editable while draft, exact JWT shape in env, article pagination,
+pre-line paragraphs. Verify green here.

@@ -4,20 +4,23 @@
 	import { site } from '#lib/site.ts';
 
 	const canonical = $derived(site.url.replace(/\/$/, '') + page.url.pathname);
+	const article = $derived(page.data.article);
+	const title = $derived(article?.title ?? site.name);
+	const description = $derived(article?.excerpt || site.description);
 
 	let { children } = $props();
 </script>
 
 <svelte:head>
-	<title>{site.name}</title>
-	<meta name="description" content={site.description} />
-	<meta property="og:title" content={site.name} />
-	<meta property="og:description" content={site.description} />
-	<meta property="og:type" content="website" />
+	<title>{title}</title>
+	<meta name="description" content={description} />
+	<meta property="og:title" content={title} />
+	<meta property="og:description" content={description} />
+	<meta property="og:type" content={article ? 'article' : 'website'} />
 	<meta property="og:url" content={canonical} />
 	<meta property="og:image" content="{site.url}/og.png" />
 	<meta name="twitter:card" content="summary_large_image" />
-	<link rel="canonical" href={canonical} />
+	{#if page.status < 400}<link rel="canonical" href={canonical} />{/if}
 </svelte:head>
 
 <a class="skip" href="#main">Lewati ke konten</a>

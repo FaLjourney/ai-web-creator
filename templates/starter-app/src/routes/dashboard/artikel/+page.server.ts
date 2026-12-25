@@ -28,7 +28,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 export const actions: Actions = {
 	save: async ({ request, locals }) => {
 		const { isAdmin } = await requireAdmin(locals);
-		if (!isAdmin) return fail(403, { message: 'Hanya admin yang bisa menulis artikel.', title: '', excerpt: '', body: '', status: 'draft' });
+		if (!isAdmin) return fail(403, { message: 'Hanya admin yang bisa menulis artikel.', id: '', title: '', excerpt: '', body: '', status: 'draft' });
 		const form = await request.formData();
 		const id = String(form.get('id') ?? '');
 		const title = String(form.get('title') ?? '').trim();
@@ -38,7 +38,8 @@ export const actions: Actions = {
 			.replace(/\r\n?/g, '\n')
 			.trim();
 		const status = form.get('status') === 'published' ? 'published' : 'draft';
-		const refill = { title, excerpt, body, status };
+		const slugInput = String(form.get('slug') ?? '').trim();
+		const refill = { id, title, excerpt, body, status };
 		if (id && !UUID.test(id)) return fail(404, { message: 'Artikel tidak ditemukan.', ...refill });
 		if (!title) return fail(400, { message: 'Judul wajib diisi.', ...refill });
 		if ([...title].length > 200 || [...excerpt].length > 500 || [...body].length > 50000)
@@ -49,7 +50,7 @@ export const actions: Actions = {
 			// and ordering must not move because of a typo fix.
 			const { data: existing } = await locals.supabase
 				.from('articles')
-				.select('slug, published_at')
+				.select('slug, published_at, status')
 				.eq('id', id)
 				.maybeSingle();
 			if (!existing) return fail(404, { message: 'Artikel tidak ditemukan.', ...refill });
@@ -57,6 +58,7 @@ export const actions: Actions = {
 				.from('articles')
 				.update(
 					{
+						slug: existing.status === 'draft' && slugInput ? slugify(slugInput) : existing.slug,
 						title,
 						excerpt,
 						body,
@@ -69,11 +71,18 @@ export const actions: Actions = {
 					{ count: 'exact' }
 				)
 				.eq('id', id);
-			if (error) return fail(400, { message: 'Artikel tidak bisa disimpan. Coba lagi.', ...refill });
+			if (error)
+				return fail(400, {
+					message:
+						error.code === '23505'
+							? 'Slug itu sudah dipakai artikel lain.'
+							: 'Artikel tidak bisa disimpan. Coba lagi.',
+					...refill
+				});
 			if (!count) return fail(404, { message: 'Artikel tidak ditemukan.', ...refill });
 		} else {
 			const { error } = await locals.supabase.from('articles').insert({
-				slug: slugify(title),
+				slug: slugInput ? slugify(slugInput) : slugify(title),
 				title,
 				excerpt,
 				body,
@@ -89,20 +98,20 @@ export const actions: Actions = {
 					...refill
 				});
 		}
-		return { message: status === 'published' ? 'Artikel diterbitkan.' : 'Draft disimpan.', title: '', excerpt: '', body: '', status: 'draft' };
+		return { message: status === 'published' ? 'Artikel diterbitkan.' : 'Draft disimpan.', id: '', title: '', excerpt: '', body: '', status: 'draft' };
 	},
 	remove: async ({ request, locals }) => {
 		const { isAdmin } = await requireAdmin(locals);
-		if (!isAdmin) return fail(403, { message: 'Hanya admin yang bisa menghapus artikel.', title: '', excerpt: '', body: '', status: 'draft' });
+		if (!isAdmin) return fail(403, { message: 'Hanya admin yang bisa menghapus artikel.', id: '', title: '', excerpt: '', body: '', status: 'draft' });
 		const form = await request.formData();
 		const id = String(form.get('id') ?? '');
-		if (!UUID.test(id)) return fail(404, { message: 'Artikel tidak ditemukan.', title: '', excerpt: '', body: '', status: 'draft' });
+		if (!UUID.test(id)) return fail(404, { message: 'Artikel tidak ditemukan.', id: '', title: '', excerpt: '', body: '', status: 'draft' });
 		const { error, count } = await locals.supabase
 			.from('articles')
 			.delete({ count: 'exact' })
 			.eq('id', id);
-		if (error) return fail(400, { message: 'Artikel tidak bisa dihapus. Coba lagi.', title: '', excerpt: '', body: '', status: 'draft' });
-		if (!count) return fail(404, { message: 'Artikel tidak ditemukan.', title: '', excerpt: '', body: '', status: 'draft' });
-		return { message: 'Artikel dihapus.', title: '', excerpt: '', body: '', status: 'draft' };
+		if (error) return fail(400, { message: 'Artikel tidak bisa dihapus. Coba lagi.', id: '', title: '', excerpt: '', body: '', status: 'draft' });
+		if (!count) return fail(404, { message: 'Artikel tidak ditemukan.', id: '', title: '', excerpt: '', body: '', status: 'draft' });
+		return { message: 'Artikel dihapus.', id: '', title: '', excerpt: '', body: '', status: 'draft' };
 	}
 };

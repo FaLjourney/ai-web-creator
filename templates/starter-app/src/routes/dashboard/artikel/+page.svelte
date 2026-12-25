@@ -16,12 +16,13 @@
 		{#if form?.message}<p role="status">{form.message}</p>{/if}
 		<form method="POST" action="?/save" class="editor">
 			<h2>Artikel baru</h2>
-			<label>Judul <input name="title" required maxlength="200" value={form?.title ?? ''} /></label>
-			<label>Ringkasan <input name="excerpt" maxlength="500" value={form?.excerpt ?? ''} /></label>
-			<label>Isi <textarea name="body" rows="8" maxlength="50000">{form?.body ?? ''}</textarea></label>
+			<label>Judul <input name="title" required maxlength="200" value={!form?.id ? (form?.title ?? '') : ''} /></label>
+			<label>Ringkasan <input name="excerpt" maxlength="500" value={!form?.id ? (form?.excerpt ?? '') : ''} /></label>
+			<label>Slug (kosong = dari judul) <input name="slug" maxlength="80" /></label>
+			<label>Isi <textarea name="body" rows="8" maxlength="50000">{!form?.id ? (form?.body ?? '') : ''}</textarea></label>
 			<label>
 				Status
-				<select name="status" value={form?.status ?? 'draft'}>
+				<select name="status" value={!form?.id ? (form?.status ?? 'draft') : 'draft'}>
 					<option value="draft">Draft</option>
 					<option value="published">Terbit</option>
 				</select>
@@ -35,12 +36,17 @@
 					<form method="POST" action="?/save" class="editor">
 						<input type="hidden" name="id" value={article.id} />
 						<p class="meta">
-							{article.status === 'published' ? 'Terbit' : 'Draft'} ·
-							<a href="/artikel/{article.slug}">/artikel/{article.slug}</a>
+							{article.status === 'published' ? 'Terbit' : 'Draft'}
+							{#if article.status === 'published'}
+								· <a href="/artikel/{article.slug}">/artikel/{article.slug}</a>
+							{/if}
 						</p>
-						<label>Judul <input name="title" required maxlength="200" value={article.title} /></label>
-						<label>Ringkasan <input name="excerpt" maxlength="500" value={article.excerpt} /></label>
-						<label>Isi <textarea name="body" rows="6" maxlength="50000">{article.body}</textarea></label>
+						<label>Judul <input name="title" required maxlength="200" value={form?.id === article.id ? form.title : article.title} /></label>
+						<label>Ringkasan <input name="excerpt" maxlength="500" value={form?.id === article.id ? form.excerpt : article.excerpt} /></label>
+						{#if article.status === 'draft'}
+							<label>Slug <input name="slug" maxlength="80" value={article.slug} /></label>
+						{/if}
+						<label>Isi <textarea name="body" rows="6" maxlength="50000">{form?.id === article.id ? form.body : article.body}</textarea></label>
 						<label>
 							Status
 							<select name="status" value={article.status}>

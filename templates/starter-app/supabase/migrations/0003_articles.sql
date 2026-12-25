@@ -1,33 +1,33 @@
 -- Built-in CMS: articles with draft/published state, admin-only writing,
 -- public reading of published rows only. Local-first; no external CMS.
-create table if not exists public.article_editors (
+create table if not exists public.profiles (
 	id uuid primary key references auth.users (id) on delete cascade,
 	role text not null default 'author' check (role in ('admin', 'author'))
 );
 
-alter table public.article_editors enable row level security;
+alter table public.profiles enable row level security;
 
-drop policy if exists "users read own profile" on public.article_editors;
+drop policy if exists "users read own profile" on public.profiles;
 create policy "users read own profile"
-	on public.article_editors
+	on public.profiles
 	for select
 	to authenticated
 	using ((select auth.uid()) = id);
 
 -- Promote the first admin by hand after registering, e.g.:
--- insert into public.article_editors (id, role)
+-- insert into public.profiles (id, role)
 -- select id, 'admin' from auth.users where email = 'you@example.com'
 -- on conflict (id) do update set role = 'admin';
 
-create or replace function public.is_article_admin()
+create or replace function public.is_admin()
 returns boolean
 language sql
 security definer
-set search_path = ''
+set search_path = public
 stable
 as $$
 	select exists (
-		select 1 from public.article_editors
+		select 1 from public.profiles
 		where id = (select auth.uid()) and role = 'admin'
 	);
 $$;
@@ -60,8 +60,5 @@ create policy "admins manage articles"
 	on public.articles
 	for all
 	to authenticated
-	using ((select public.is_article_admin()))
-	with check ((select public.is_article_admin()));
-
-revoke execute on function public.is_article_admin() from public, anon;
-grant execute on function public.is_article_admin() to authenticated;
+	using (public.is_admin())
+	with check (public.is_admin());

@@ -21,9 +21,9 @@ export const variables = defineEnvVars({
 			// Legacy anon keys are JWTs; the service_role key is one too.
 			// Only role=anon may be public.
 			try {
-				const payload = JSON.parse(
-					Buffer.from(value.split('.')[1] ?? '', 'base64url').toString('utf8')
-				);
+				if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value)) throw new Error();
+				const b64 = value.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+				const payload = JSON.parse(atob(b64.padEnd(Math.ceil(b64.length / 4) * 4, '=')));
 				if (payload.role === 'anon') return value;
 			} catch {
 				/* fall through to the error below */

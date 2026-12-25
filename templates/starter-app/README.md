@@ -38,3 +38,8 @@ key in the public variable.
 Email confirmation links land on `/auth/callback`, which exchanges the
 PKCE code for a session. Register that URL for every origin in Supabase
 Auth > Redirect URLs.
+
+Upgrading an existing database: run new numbered migrations in order;
+never edit one that already ran. Migration 0004 namespaces the CMS
+tables (`article_editors`, `is_article_admin()`) and carries editors
+over from the earlier `profiles` table.

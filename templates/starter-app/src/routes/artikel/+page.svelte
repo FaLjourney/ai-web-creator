@@ -17,6 +17,10 @@
 				</li>
 			{/each}
 		</ul>
+		<nav>
+			{#if data.page > 1}<a href="/artikel?page={data.page - 1}">← Lebih baru</a>{/if}
+			{#if data.articles.length === 50}<a href="/artikel?page={data.page + 1}">Lebih lama →</a>{/if}
+		</nav>
 	{/if}
 </main>
 

@@ -28,22 +28,18 @@ const secretPatterns = [
 			const lines = readFileSync(p, 'utf8').split('\n');
 			for (const [i, line] of lines.entries()) {
 				for (const re of secretPatterns) {
-					// A warning comment naming the secret is fine; a value is not.
-					// A legacy anon JWT is public by design; service_role is not.
-					const jwt = line.match(/eyJ[A-Za-z0-9_-]+\.([A-Za-z0-9_-]+)\./);
-					let anonJwt = false;
-					if (jwt) {
-						try {
-							anonJwt =
-								JSON.parse(Buffer.from(jwt[1], 'base64url').toString('utf8')).role === 'anon';
-						} catch {}
+					if (!re.test(line)) continue;
+					if (/^\s*(#|\/\/|<!--)/.test(line) && /never|jangan/i.test(line)) continue;
+					if (re.source.startsWith('eyJ')) {
+						let bad = false;
+						for (const t of line.matchAll(/eyJ[A-Za-z0-9_-]+\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+/g)) {
+							try {
+								if (JSON.parse(Buffer.from(t[1], 'base64url').toString('utf8')).role !== 'anon') bad = true;
+							} catch { bad = true; }
+						}
+						if (!bad) continue;
 					}
-					if (
-						re.test(line) &&
-						!anonJwt &&
-						!(/^\s*(#|\/\/|<!--)/.test(line) && /never|jangan/i.test(line))
-					)
-						errors.push(`${p.slice(root.length + 1)}:${i + 1}: possible secret (${re})`);
+					errors.push(`${p.slice(root.length + 1)}:${i + 1}: possible secret (${re})`);
 				}
 				if (/__SITE_[A-Z]+__/.test(line) && !p.includes('scripts'))
 					errors.push(`${p.slice(root.length + 1)}:${i + 1}: unreplaced __SITE_*__ placeholder`);
