@@ -6,7 +6,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function requireAdmin(locals: App.Locals) {
 	const { user, authError } = await locals.safeGetSession();
-	if (!user) redirect(303, '/login');
+	if (!user) return { user: null, authError, isAdmin: false, roleError: false };
 	const { data, error } = await locals.supabase
 		.from('article_editors')
 		.select('role')
@@ -15,21 +15,34 @@ async function requireAdmin(locals: App.Locals) {
 	return { user, authError, isAdmin: data?.role === 'admin', roleError: Boolean(error) };
 }
 
-export const load: PageServerLoad = async ({ locals, url }) => {
-	const { isAdmin, roleError } = await requireAdmin(locals);
+export const load: PageServerLoad = async ({ locals, url, request }) => {
+	const { user, authError, isAdmin, roleError } = await requireAdmin(locals);
+	if (!user && request.method === 'GET' && !authError) redirect(303, '/login');
 	if (!isAdmin) return { title: 'Kelola artikel', isAdmin, roleError, notice: null, loadFailed: false, articles: [] as Article[] };
 	const { data, error: loadError } = await locals.supabase
 		.from('articles')
 		.select('id, slug, title, excerpt, body, status, published_at')
 		.order('created_at', { ascending: false });
-	return { title: 'Kelola artikel', isAdmin, roleError, notice: ({ terbit: 'Artikel diterbitkan.', draf: 'Draft disimpan.', hapus: 'Artikel dihapus.' } as Record<string,string>)[url.searchParams.get('pesan') ?? ''] ?? null, loadFailed: Boolean(loadError), articles: (data ?? []) as Article[] };
+	return { title: 'Kelola artikel', isAdmin, roleError, notice: new Map([['terbit','Artikel diterbitkan.'],['draf','Draft disimpan.'],['hapus','Artikel dihapus.']]).get(url.searchParams.get('pesan') ?? '') ?? null, loadFailed: Boolean(loadError), articles: (data ?? []) as Article[] };
 };
 
 export const actions: Actions = {
 	save: async ({ request, locals }) => {
 		const form = await request.formData();
-		const { isAdmin, authError } = await requireAdmin(locals);
-		if (authError) return fail(503, { message: 'Layanan login tidak bisa dihubungi. Tulisanmu tetap di form ini, coba simpan lagi sebentar lagi.', id: String(form.get('id') ?? ''), title: String(form.get('title') ?? ''), excerpt: String(form.get('excerpt') ?? ''), body: String(form.get('body') ?? ''), status: form.get('status') === 'published' ? 'published' : 'draft', slug: String(form.get('slug') ?? '') });
+		const { user, isAdmin, authError, roleError } = await requireAdmin(locals);
+		if (!user)
+			return fail(503, {
+				message: authError
+					? 'Belum tersimpan: layanan login tidak bisa dihubungi. Tulisanmu tetap di form ini.'
+					: 'Belum tersimpan: sesi berakhir. Masuk lagi, lalu simpan ulang tulisan ini.',
+				id: String(form.get('id') ?? ''),
+				title: String(form.get('title') ?? ''),
+				excerpt: String(form.get('excerpt') ?? ''),
+				body: String(form.get('body') ?? ''),
+				status: form.get('status') === 'published' ? 'published' : 'draft',
+				slug: String(form.get('slug') ?? '')
+			});
+		if (authError || !isAdmin && roleError) return fail(503, { message: 'Belum tersimpan: layanan sedang terganggu. Tulisanmu tetap di form ini, coba simpan lagi sebentar lagi.', id: String(form.get('id') ?? ''), title: String(form.get('title') ?? ''), excerpt: String(form.get('excerpt') ?? ''), body: String(form.get('body') ?? ''), status: form.get('status') === 'published' ? 'published' : 'draft', slug: String(form.get('slug') ?? '') });
 		if (!isAdmin)
 			return fail(403, {
 				message: 'Hanya admin yang bisa menulis artikel.',

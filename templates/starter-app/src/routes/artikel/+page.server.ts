@@ -4,7 +4,7 @@ import type { PageServerLoad } from './$types';
 
 // RLS returns published rows only, for anonymous and signed-in readers.
 export const load: PageServerLoad = async ({ locals, url }) => {
-	const page = Math.max(1, Math.floor(Number(url.searchParams.get('page'))) || 1);
+	const page = Math.min(10000, Math.max(1, Math.floor(Number(url.searchParams.get('page'))) || 1));
 	const { data, error } = await locals.supabase
 		.from('articles')
 		.select('id, slug, title, excerpt, status, published_at')

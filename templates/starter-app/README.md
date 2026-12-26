@@ -45,7 +45,7 @@ tables (`article_editors`, `is_article_admin()`) and carries editors
 over from the earlier `profiles` table.
 
 First admin: after registering, promote yourself with the SQL in the
-header of migration 0004 (it writes to `article_editors`; no row returned means that email is not registered yet). Do not run
+header of migration 0004 (it writes to `article_editors` and ends with `returning id, role`; one admin row means success, no row means that email is not registered yet). Do not run
 migration 0003 again on its own after 0004; it would point article
 policies back at the old `is_admin()`. Do not install into a Supabase
 project another app already uses if it has `profiles` or `is_admin()`

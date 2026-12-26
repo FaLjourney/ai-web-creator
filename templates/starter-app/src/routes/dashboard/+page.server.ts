@@ -1,9 +1,18 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals }) => {
-	const { user } = await locals.safeGetSession();
-	if (!user) redirect(303, '/login');
+export const load: PageServerLoad = async ({ locals, request }) => {
+	const { user, authError } = await locals.safeGetSession();
+	if (!user && request.method === 'GET' && !authError) redirect(303, '/login');
+	if (!user)
+		return {
+			title: 'Dashboard',
+			email: null,
+			notes: [],
+			loadError: authError
+				? 'Layanan login tidak bisa dihubungi sekarang.'
+				: 'Sesi berakhir. Masuk lagi untuk melanjutkan.'
+		};
 	const { data: notes, error } = await locals.supabase
 		.from('notes')
 		.select('id, title, body, created_at')
@@ -18,11 +27,25 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions: Actions = {
 	add: async ({ request, locals }) => {
-		const { user } = await locals.safeGetSession();
-		if (!user) redirect(303, '/login');
 		const form = await request.formData();
 		const title = String(form.get('title') ?? '').trim();
-		const body = String(form.get('body') ?? '').trim();
+		const body = String(form.get('body') ?? '').trim().replace(/\r\n?/g, '\n');
+		const { user, authError } = await locals.safeGetSession();
+		if (!user)
+			return fail(503, {
+				message: authError
+					? 'Belum tersimpan: layanan login tidak bisa dihubungi. Tulisanmu tetap di form ini.'
+					: 'Belum tersimpan: sesi berakhir. Masuk lagi, lalu simpan ulang tulisan ini.',
+				title,
+				body
+			});
+		const owner = String(form.get('owner') ?? '');
+		if (owner && owner !== user.email)
+			return fail(409, {
+				message: `Belum tersimpan: akun berganti menjadi ${user.email}. Tulisanmu tetap di form ini.`,
+				title,
+				body
+			});
 		if (!title) return fail(400, { message: 'Judul wajib diisi.', title, body });
 		if ([...title].length > 200 || [...body].length > 5000)
 			return fail(400, {

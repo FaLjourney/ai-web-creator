@@ -7,7 +7,8 @@
 -- Promote the first admin by hand after registering, e.g.:
 -- insert into public.article_editors (id, role)
 -- select id, 'admin' from auth.users where email = 'you@example.com'
--- on conflict (id) do update set role = 'admin';
+-- on conflict (id) do update set role = 'admin'
+-- returning id, role;
 create table if not exists public.article_editors (
 	id uuid primary key references auth.users (id) on delete cascade,
 	role text not null default 'author' check (role in ('admin', 'author'))

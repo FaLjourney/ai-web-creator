@@ -6,7 +6,7 @@
 	<header>
 		<div>
 			<h1>Dashboard</h1>
-			<p class="muted">Masuk sebagai {data.email}. Catatan di bawah hanya milikmu. <a href="/dashboard/artikel">Kelola artikel</a></p>
+			<p class="muted">Masuk sebagai {data.email ?? 'Belum masuk'}. Catatan di bawah hanya milikmu. <a href="/dashboard/artikel">Kelola artikel</a></p>
 		</div>
 		<form method="POST" action="?/signout"><button class="ghost" type="submit">Keluar</button></form>
 	</header>
@@ -17,6 +17,7 @@
 	{#if form?.message}<p role="status">{form.message}</p>{/if}
 
 	<form method="POST" action="?/add" class="add">
+			<input type="hidden" name="owner" value={data.email ?? ''} />
 		<label>Judul <input name="title" required maxlength="200" value={form?.title} /></label>
 		<label>Isi <textarea name="body" rows="3" maxlength="5000">{form?.body ?? ''}</textarea></label>
 		<button type="submit">Tambah catatan</button>

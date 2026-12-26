@@ -2,6 +2,11 @@ import { createServerClient } from '@supabase/ssr';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$app/env/public';
 
+// The login library also works in the background. Without this, one request
+// with a damaged session cookie stops the whole server.
+if (!process.listenerCount('unhandledRejection'))
+	process.on('unhandledRejection', (error) => console.error(error));
+
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.supabase = createServerClient(
 		PUBLIC_SUPABASE_URL,
@@ -9,7 +14,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		{
 			cookies: {
 				getAll: () => event.cookies.getAll(),
-				setAll: (cookiesToSet) => {
+				setAll: (cookiesToSet, headers) => {
 					for (const { name, value, options } of cookiesToSet) {
 						event.cookies.set(name, value, { ...options, path: '/', httpOnly: true });
 					}

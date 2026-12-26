@@ -38,7 +38,7 @@
 	}}
 	onpageshow={(e) => {
 		sentForm = null;
-		if (e.persisted && location.pathname.startsWith('/dashboard')) {
+		if (e.persisted && /^\/(dashboard|login)/.test(location.pathname)) {
 			document.body.hidden = true;
 			location.reload();
 		}

@@ -134,3 +134,16 @@ branches, layout session fetch removed, pagination canonical/order/nav,
 scanner hardening, env trim/includes/URL parse, per-visitor login
 throttle (Supabase limits by server IP), error page titles, overflow
 wrap. Zip no longer carries .env. Verify green.
+
+## v9 local report follow-up (2026-12-26)
+
+v8 back-button fix proven; three new important finds fixed in v10
+(implemented from the report; its patch file was not uploaded):
+unhandledRejection guard plus library no-cache headers so one damaged
+cookie cannot kill the server; bfcache reload also on /login so a
+previous password never reappears; failed saves never redirect to
+/login losing the writing (503 with refill, load does not redirect
+after a failed POST). Also preload-code instead of preload-data,
+account-change guard on note form, pesan Map, slug NFKD before
+lowercase, env URL path rejection, note CRLF counting, page clamp,
+admin SQL returning, supabase temp gitignore. Verify green.

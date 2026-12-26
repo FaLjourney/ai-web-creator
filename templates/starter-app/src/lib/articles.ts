@@ -10,6 +10,7 @@ export type Article = {
 
 export function slugify(title: string): string {
 	const slug = title
+		.normalize('NFKD')
 		.toLowerCase()
 		.replace(/ß/g, 'ss')
 		.replace(/ł/g, 'l')

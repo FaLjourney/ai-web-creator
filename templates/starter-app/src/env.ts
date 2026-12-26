@@ -5,7 +5,7 @@ export const variables = defineEnvVars({
 		public: true,
 		schema: (value: string | undefined) => {
 			value = value?.trim();
-			if (!value || !URL.canParse(value) || !/^https?:\/\//.test(value))
+			if (!value || !URL.canParse(value) || !/^https?:\/\//.test(value) || new URL(value).pathname !== '/')
 				throw new Error('PUBLIC_SUPABASE_URL harus URL http(s) yang tidak kosong');
 			return value;
 		},
