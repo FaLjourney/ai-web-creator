@@ -11,10 +11,13 @@ const warnings = [];
 if (!existsSync(join(root, '.env.example'))) errors.push('.env.example missing');
 
 const secretPatterns = [
-	/sb_secret_[A-Za-z0-9_-]+/,
+	/sb_secret_(?!replace_me)[A-Za-z0-9_-]+/,
+	/(JWT_SECRET|DB_PASSWORD|POSTGRES_PASSWORD)\s*[:=]\s*['"]?(?!env\(|process\.|import\.|\$|<|your|replace|change)[^\s'"]{8,}/i,
 	/service_role\s*[:=]\s*['"]?[A-Za-z0-9._-]{20,}/i,
-	/postgres(ql)?:\/\/[^\s"']+:[^\s"']+@/,
-/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}/
+	/postgres(ql)?:\/\/(?!postgres:postgres@(127\.0\.0\.1|localhost)|user:password@)[^\s"']+:[^\s"']+@/,
+	/sbp_[0-9a-f]{40}/,
+	/-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+	/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}/
 ];
 (function walk(dir) {
 	for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -31,7 +34,7 @@ const secretPatterns = [
 					if (!re.test(line)) continue;
 					if (re.source.startsWith('eyJ')) {
 						let bad = false;
-						for (const t of line.matchAll(/eyJ[A-Za-z0-9_-]+\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+/g)) {
+						for (const t of line.matchAll(/eyJ[A-Za-z0-9_-]+\.([A-Za-z0-9_-]+)(?=\.)/g)) {
 							try {
 								if (JSON.parse(Buffer.from(t[1], 'base64url').toString('utf8')).role !== 'anon') bad = true;
 							} catch { bad = true; }

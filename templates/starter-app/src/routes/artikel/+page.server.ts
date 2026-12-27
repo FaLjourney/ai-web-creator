@@ -19,6 +19,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		page,
 		hasNext: rows.length > 50,
 		articles: rows.slice(0, 50),
-		title: 'Artikel'
+		title: page > 1 ? `Artikel, halaman ${page}` : 'Artikel'
 	};
 };

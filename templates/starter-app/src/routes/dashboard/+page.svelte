@@ -1,12 +1,16 @@
 <script lang="ts">
 	let { data, form } = $props();
+	// bind:value and defaultValue keep text typed before JavaScript was ready; value={…} would overwrite it.
+	// No maxlength on long texts: the browser would cut off pasted text without a word. The server tells the limit.
+	// autocomplete="off": after Back, the browser would fill the text of the previous account into this form.
+	let body = $state<string>();
 </script>
 
 <main id="main" class="dash">
 	<header>
 		<div>
 			<h1>Dashboard</h1>
-			<p class="muted">Masuk sebagai {data.email ?? 'Belum masuk'}. Catatan di bawah hanya milikmu. <a href="/dashboard/artikel">Kelola artikel</a></p>
+			<p class="muted">{#if data.email}Masuk sebagai {data.email}.{/if} Catatan di bawah hanya milikmu. <a href="/dashboard/artikel">Kelola artikel</a></p>
 		</div>
 		<form method="POST" action="?/signout"><button class="ghost" type="submit">Keluar</button></form>
 	</header>
@@ -15,13 +19,17 @@
 		<p role="alert">{data.loadError}</p>
 	{/if}
 	{#if form?.message}<p role="status">{form.message}</p>{/if}
+	{#if !data.email && !data.authError}<p><a href="/login" target="_blank">Masuk lagi di tab baru</a></p>{/if}
 
-	<form method="POST" action="?/add" class="add">
-			<input type="hidden" name="owner" value={data.email ?? ''} />
-		<label>Judul <input name="title" required maxlength="200" value={form?.title} /></label>
-		<label>Isi <textarea name="body" rows="3" maxlength="5000">{form?.body ?? ''}</textarea></label>
-		<button type="submit">Tambah catatan</button>
-	</form>
+	<!-- Without an account and without text to give back, a new note would belong to nobody. -->
+	{#if data.email || form?.title || form?.body}
+		<form method="POST" action="?/add" class="add" autocomplete="off">
+			<input type="hidden" name="owner" value={form?.owner ?? data.email} />
+			<label>Judul <input name="title" required maxlength="200" defaultValue={form?.title ?? ''} /></label>
+			<label>Isi <textarea name="body" rows="3" bind:value={() => body ?? form?.body ?? '', (v) => (body = v)}></textarea></label>
+			<button type="submit">Tambah catatan</button>
+		</form>
+	{/if}
 
 	<ul class="notes">
 		{#each data.notes as note (note.id)}
@@ -36,7 +44,7 @@
 				</form>
 			</li>
 		{:else}
-			{#if data.loadError}<li><p class="muted">Catatan tidak bisa dimuat sekarang.</p></li>{:else}<li><p class="muted">Belum ada catatan.</p></li>{/if}
+			{#if !data.loadError}<li><p class="muted">Belum ada catatan.</p></li>{/if}
 		{/each}
 	</ul>
 </main>

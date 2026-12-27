@@ -1,9 +1,11 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { tooOften } from '#lib/server/throttle.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, url }) => {
+export const load: PageServerLoad = async ({ locals, url, request }) => {
 	const { user } = await locals.safeGetSession();
-	if (user) redirect(303, '/dashboard');
+	// After a POST the visitor must read the answer, also when someone else signed in from another tab.
+	if (user && request.method !== 'POST') redirect(303, '/dashboard');
 	const konfirmasi = url.searchParams.get('konfirmasi');
 	return {
 		title: 'Masuk',
@@ -16,30 +18,17 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	};
 };
 
-// Per-visitor throttle: Supabase rate-limits by IP and every request here
-// comes from this server, so one attacker could exhaust everyone's quota.
-// shortcut: in-memory per process; move to the database with several servers.
-const sends = new Map<string, number[]>();
-function tooOften(address: string) {
-	const now = Date.now();
-	const recent = (sends.get(address) ?? []).filter((t) => t > now - 5 * 60_000);
-	if (recent.length >= 20) return true;
-	if (sends.size > 10_000) sends.clear();
-	sends.set(address, [...recent, now]);
-	return false;
-}
+// Only for the forms that send email; hooks.server.ts limits signing in.
 const throttle = (getClientAddress: () => string, email: string) =>
 	tooOften(getClientAddress())
 		? fail(429, { email, message: 'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.' })
 		: null;
 
 export const actions: Actions = {
-	signin: async ({ request, locals, getClientAddress }) => {
+	signin: async ({ request, locals }) => {
 		const form = await request.formData();
 		const email = String(form.get('email') ?? '');
 		const password = String(form.get('password') ?? '');
-		const limited = throttle(getClientAddress, email);
-		if (limited) return limited;
 		const { error } = await locals.supabase.auth.signInWithPassword({ email, password });
 		if (error)
 			return fail(400, {
@@ -61,7 +50,7 @@ export const actions: Actions = {
 		const password = String(form.get('password') ?? '');
 		const limited = throttle(getClientAddress, email);
 		if (limited) return limited;
-		const { error } = await locals.supabase.auth.signUp({
+		const { data, error } = await locals.supabase.auth.signUp({
 			email,
 			password,
 			options: { emailRedirectTo: `${url.origin}/auth/callback` }
@@ -87,7 +76,10 @@ export const actions: Actions = {
 					'Akun tidak bisa dibuat. Periksa email dan kata sandi, lalu coba lagi.')
 			});
 		}
-		return { message: 'Akun dibuat. Periksa email untuk konfirmasi, atau langsung masuk bila konfirmasi dimatikan.' };
+		// Without email confirmation in Supabase, the new account is signed in at once.
+		if (data.session) redirect(303, '/dashboard');
+		// Supabase answers the same for an email that already has an account, on purpose.
+		return { email, message: 'Periksa emailmu untuk tautan konfirmasi. Tidak ada email yang datang? Mungkin kamu sudah punya akun: coba masuk dengan kata sandi lamamu.' };
 	},
 	resend: async ({ request, locals, url, getClientAddress }) => {
 		const form = await request.formData();
@@ -102,11 +94,12 @@ export const actions: Actions = {
 		});
 		if (error)
 			return fail(400, {
+				email,
 				message:
 					error.code === 'over_email_send_rate_limit'
 						? 'Terlalu banyak email terkirim. Tunggu sebentar, lalu coba lagi.'
 						: 'Email konfirmasi tidak bisa dikirim sekarang.'
 			});
-		return { message: 'Bila email ini terdaftar dan belum dikonfirmasi, tautan konfirmasi dikirim ulang.' };
+		return { email, message: 'Bila email ini terdaftar dan belum dikonfirmasi, tautan konfirmasi dikirim ulang.' };
 	}
 };

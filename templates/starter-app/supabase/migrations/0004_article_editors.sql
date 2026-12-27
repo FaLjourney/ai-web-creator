@@ -1,14 +1,19 @@
 -- Namespace the CMS objects: article_editors and is_article_admin().
 -- Runs after 0003 on fresh installs and upgrades v5 databases in place.
--- WARNING: 0003 itself creates public.profiles and public.is_admin().
--- Do not run these migrations in a Supabase project another app already
--- uses with objects of those names; use one project per app.
+-- Use a Supabase project of its own for this app.
 --
--- Promote the first admin by hand after registering, e.g.:
--- insert into public.article_editors (id, role)
--- select id, 'admin' from auth.users where email = 'you@example.com'
--- on conflict (id) do update set role = 'admin'
--- returning id, role;
+-- Promote the first admin by hand after registering: the SQL is in
+-- README.md, "First admin".
+do $$ begin
+	if not exists (
+		select 1 from pg_policies
+		where schemaname = 'public' and tablename = 'articles'
+			and policyname = 'public reads published articles'
+	) then
+		raise exception 'Migrasi 0003 belum berhasil. Selesaikan dulu galatnya, lalu jalankan 0004 lagi.';
+	end if;
+end $$;
+
 create table if not exists public.article_editors (
 	id uuid primary key references auth.users (id) on delete cascade,
 	role text not null default 'author' check (role in ('admin', 'author'))
@@ -28,7 +33,13 @@ do $$
 begin
 	-- Copy once, known roles only: re-running must not resurrect editors
 	-- who were removed, and a foreign profiles table must not break this.
+	-- Only in v5 databases does the policy below still use is_admin().
 	if to_regclass('public.profiles') is not null
+		and exists (
+			select 1 from pg_policies
+			where schemaname = 'public' and tablename = 'articles'
+				and policyname = 'admins manage articles' and qual like '%is_admin()%'
+		)
 		and not exists (select 1 from public.article_editors)
 		and not exists (
 			select 1 from pg_attribute

@@ -147,3 +147,12 @@ after a failed POST). Also preload-code instead of preload-data,
 account-change guard on note form, pesan Map, slug NFKD before
 lowercase, env URL path rejection, note CRLF counting, page clamp,
 admin SQL returning, supabase temp gitignore. Verify green.
+
+## v10 report and stop rule (2026-12-28)
+
+v9's two heaviest problems proven fixed in v10. Naufal asked for an
+exact target: CMS ends at v11 (appendix of the v10 report applied
+whole), no v12 unless core breaks (account isolation, editor unusable,
+writing lost on normal save). Checkout maximum two versions, then the
+app stage is declared finished. v11 applied from the report appendix
+(19 files, layout.server removed), verify green with 4 tests.

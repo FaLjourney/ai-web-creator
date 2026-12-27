@@ -6,7 +6,7 @@ export const variables = defineEnvVars({
 		schema: (value: string | undefined) => {
 			value = value?.trim();
 			if (!value || !URL.canParse(value) || !/^https?:\/\//.test(value) || new URL(value).pathname !== '/')
-				throw new Error('PUBLIC_SUPABASE_URL harus URL http(s) yang tidak kosong');
+				throw new Error('PUBLIC_SUPABASE_URL harus alamat API proyek saja, misalnya https://abcd.supabase.co');
 			return value;
 		},
 		description: 'Alamat API Supabase, misalnya http://127.0.0.1:54321'

@@ -65,3 +65,9 @@ a {
 }
 
 h1, h2, p { overflow-wrap: anywhere; }
+
+/* A form is waiting for its answer (+layout.svelte). */
+body[inert] {
+	opacity: 0.6;
+	transition: opacity 0s 0.3s;
+}

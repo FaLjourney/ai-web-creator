@@ -1,18 +1,13 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { error as httpError, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, request }) => {
 	const { user, authError } = await locals.safeGetSession();
-	if (!user && request.method === 'GET' && !authError) redirect(303, '/login');
-	if (!user)
-		return {
-			title: 'Dashboard',
-			email: null,
-			notes: [],
-			loadError: authError
-				? 'Layanan login tidak bisa dihubungi sekarang.'
-				: 'Sesi berakhir. Masuk lagi untuk melanjutkan.'
-		};
+	// A failed save must come back with the visitor's text, so a POST never ends at /login.
+	if (!user && request.method === 'POST')
+		return { title: 'Dashboard', email: null, notes: [], authError, loadError: 'Catatan tidak bisa dimuat sekarang.' };
+	if (authError) httpError(503, 'Layanan login tidak bisa dihubungi. Coba lagi sebentar lagi.');
+	if (!user) redirect(303, '/login');
 	const { data: notes, error } = await locals.supabase
 		.from('notes')
 		.select('id, title, body, created_at')
@@ -21,47 +16,48 @@ export const load: PageServerLoad = async ({ locals, request }) => {
 		title: 'Dashboard',
 		email: user.email,
 		notes: notes ?? [],
-		loadError: error ? 'Catatan tidak bisa dimuat. Periksa migrasi database sudah dijalankan.' : null
+		authError,
+		loadError: error
+			? 'Catatan tidak bisa dimuat sekarang. Coba lagi sebentar lagi. Bila aplikasi baru dipasang, periksa semua migrasi sudah dijalankan.'
+			: null
 	};
 };
 
 export const actions: Actions = {
 	add: async ({ request, locals }) => {
+		const { user, authError } = await locals.safeGetSession();
 		const form = await request.formData();
 		const title = String(form.get('title') ?? '').trim();
-		const body = String(form.get('body') ?? '').trim().replace(/\r\n?/g, '\n');
-		const { user, authError } = await locals.safeGetSession();
-		if (!user)
-			return fail(503, {
-				message: authError
-					? 'Belum tersimpan: layanan login tidak bisa dihubungi. Tulisanmu tetap di form ini.'
-					: 'Belum tersimpan: sesi berakhir. Masuk lagi, lalu simpan ulang tulisan ini.',
-				title,
-				body
-			});
+		// Browsers count a line break as one character but send two.
+		const body = String(form.get('body') ?? '').replace(/\r\n?/g, '\n').trim();
 		const owner = String(form.get('owner') ?? '');
-		if (owner && owner !== user.email)
+		const refill = { title, body, owner };
+		if (!user)
+			return fail(authError ? 503 : 401, {
+				message: authError
+					? 'Belum tersimpan: layanan login tidak bisa dihubungi. Tulisanmu masih ada di form ini, coba lagi sebentar lagi.'
+					: 'Belum tersimpan: sesimu berakhir. Tulisanmu masih ada di form ini. Masuk lagi di tab baru, lalu simpan sekali lagi.',
+				...refill
+			});
+		// The form names the account that opened it: someone else may have signed in from another tab since.
+		if (owner !== (user.email ?? ''))
 			return fail(409, {
-				message: `Belum tersimpan: akun berganti menjadi ${user.email}. Tulisanmu tetap di form ini.`,
-				title,
-				body
+				message: `Belum tersimpan: yang sedang masuk di browser ini adalah ${user.email}. Simpan sekali lagi bila catatan ini memang untuk akun itu.`,
+				...refill,
+				owner: user.email
 			});
-		if (!title) return fail(400, { message: 'Judul wajib diisi.', title, body });
+		if (!title) return fail(400, { message: 'Judul wajib diisi.', ...refill });
 		if ([...title].length > 200 || [...body].length > 5000)
-			return fail(400, {
-				message: 'Judul maksimal 200 karakter, isi maksimal 5000 karakter.',
-				title,
-				body
-			});
+			return fail(400, { message: 'Judul maksimal 200 karakter, isi maksimal 5000 karakter.', ...refill });
 		const { error } = await locals.supabase
 			.from('notes')
 			.insert({ user_id: user.id, title, body });
-		if (error) return fail(400, { message: 'Catatan tidak bisa disimpan. Coba lagi.', title, body });
+		if (error) return fail(400, { message: 'Catatan tidak bisa disimpan. Coba lagi.', ...refill });
 		return { message: 'Catatan ditambah.' };
 	},
 	remove: async ({ request, locals }) => {
 		const { user } = await locals.safeGetSession();
-		if (!user) redirect(303, '/login');
+		if (!user) return fail(401, { message: 'Belum dihapus: sesimu berakhir atau layanan login terganggu.' });
 		const form = await request.formData();
 		const id = String(form.get('id') ?? '');
 		if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))

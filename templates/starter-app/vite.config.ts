@@ -6,7 +6,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
 	plugins: [
 		sveltekit({
-			adapter: adapter(),
+			// Only on Vercel: locally the adapter refuses Node 25, and on Windows it also needs Developer Mode.
+			adapter: process.env.VERCEL ? adapter() : undefined,
 			paths: { base: '', relative: false }
 		})
 	],

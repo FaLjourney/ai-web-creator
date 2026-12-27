@@ -6,14 +6,22 @@ web-creator skill.
 
 ## Run locally
 
-1. Start Supabase locally (`supabase init` once, then `supabase start`)
-   or create a cloud project. One app, one Supabase project.
-2. Run every file in `supabase/migrations/` in order in the SQL Editor,
-   or `supabase migration up --local`. Never edit a migration that has
-   already run; add a new numbered file.
+On Windows use Command Prompt for every command below: PowerShell blocks
+`npm` and `npx` until you allow scripts.
+
+1. Start Supabase locally (needs Docker Desktop; `npx supabase init`
+   once, then `npx supabase start`) or create a cloud project. One app,
+   one Supabase project.
+2. Run all five files in `supabase/migrations/`, 0001 to 0005, in order
+   in the SQL Editor, or `npx supabase migration up --local`. Stop at the
+   first error; do not run the next file. Use a Supabase project no other
+   app uses. The SQL Editor warns about "destructive operations" for
+   0001, 0003 and 0004: they only recreate access rules, never tables or
+   rows.
 3. Copy `.env.example` to `.env` and fill the public URL and
    publishable key. Never put the secret/service-role key in the repo.
-4. `npm install`, then `npm run dev` (two commands; Windows PowerShell 5.1 rejects `&&`)
+4. `npm install`, then `npm run dev`. Use Node 24 or newer; with a newer one
+   npm prints an `EBADENGINE` warning that you can ignore.
 
 ## Verify
 
@@ -26,9 +34,8 @@ Supabase project with two users; the build gate does not claim them.
 `/artikel` and `/artikel/[slug]` read published articles from the
 `articles` table; row-level security hides drafts from everyone except
 admins. Writing happens at `/dashboard/artikel` behind an explicit
-admin role in `article_editors` — promote the first admin with the SQL in
-migration 0004. No external CMS account, works fully on a local
-Supabase.
+admin role in `article_editors`. No external CMS account, works fully on
+a local Supabase.
 
 Environment variables are declared in `src/env.ts` and read through
 `$app/env/public`; SvelteKit 3 does not load `.env` into `process.env`.
@@ -40,18 +47,22 @@ PKCE code for a session. Register that URL for every origin in Supabase
 Auth > Redirect URLs.
 
 Upgrading an existing database: run new numbered migrations in order;
-never edit one that already ran. Migration 0004 namespaces the CMS
+never edit one that already ran. Not sure which files already ran? Run
+all five in order, that is safe. Migration 0004 namespaces the CMS
 tables (`article_editors`, `is_article_admin()`) and carries editors
-over from the earlier `profiles` table.
+over from the earlier `profiles` table. If you added columns to that
+table, nothing is carried over: run the First admin SQL below again.
+Migration 0005 grants the table privileges that newer Supabase projects
+no longer give automatically.
+Keep your own `.env`; do not overwrite it with the example values.
 
-First admin: after registering, promote yourself with the SQL in the
-header of migration 0004 (it writes to `article_editors` and ends with `returning id, role`; one admin row means success, no row means that email is not registered yet). Do not run
-migration 0003 again on its own after 0004; it would point article
-policies back at the old `is_admin()`. Do not install into a Supabase
-project another app already uses if it has `profiles` or `is_admin()`
-objects; one app, one project.
+First admin: after registering, run this in the SQL Editor with your own
+email address in it. One row with role `admin` means it worked. "Success.
+No rows returned" means that email is not registered yet.
 
-If the editor opens but every save is rejected after an upgrade, run
-migration 0004 once more; an earlier re-run of 0003 alone points article
-policies back at the old function. When updating an existing install,
-keep your own `.env`; do not overwrite it with the example values.
+```sql
+insert into public.article_editors (id, role)
+select id, 'admin' from auth.users where email = lower('you@example.com')
+on conflict (id) do update set role = 'admin'
+returning id, role;
+```

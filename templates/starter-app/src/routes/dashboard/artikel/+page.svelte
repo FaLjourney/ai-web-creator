@@ -1,49 +1,53 @@
 <script lang="ts">
-	import { beforeNavigate } from '$app/navigation';
-
 	let { data, form } = $props();
-	const berubah = new Set<EventTarget | null>();
-	beforeNavigate(({ type, cancel }) => {
-		if (!berubah.size || document.body.hidden) return;
-		if (type === 'leave' || !confirm('Ada tulisan yang belum disimpan. Tinggalkan halaman ini?'))
-			cancel();
-	});
-	function kirim(e: SubmitEvent) {
-		if (e.defaultPrevented) return;
-		const lain = [...berubah].some((f) => f !== e.target);
-		if (lain && !confirm('Tulisan di form lain belum disimpan dan akan hilang. Lanjutkan?'))
-			e.preventDefault();
-		else berubah.clear();
-	}
+	// "Draft disimpan." disappears as soon as there is new text.
+	let notice = $derived(data.notice);
+	// bind:value and defaultValue keep text typed before JavaScript was ready; value={…} would overwrite it.
+	// No maxlength on long texts: the browser would cut off pasted text without a word. The server tells the limit.
+	// autocomplete="off": after Back, the browser would fill the text of the previous account into these forms.
+	// The key is the id of the article, or '' for a new one.
+	const typed = $state<Record<string, string | undefined>>({});
+	// The answer to a save has no form of its own when that form is not on this page.
+	const noForm = $derived(
+		form?.message &&
+			(!data.isAdmin || 'removing' in form || (form.id && !data.articles.some((a) => a.id === form.id)))
+	);
 </script>
 
-<main id="main" class="wrap" oninput={(e) => berubah.add((e.target as HTMLInputElement).form)} onsubmit={kirim}>
+<main id="main" class="wrap" oninput={() => (notice = undefined)}>
 	<p><a href="/dashboard">← Dashboard</a></p>
 	<h1>Artikel</h1>
+	{#if noForm}
+		<p role="alert">{form?.message}</p>
+		{#if form?.title || form?.body}
+			<label>
+				Tulisanmu belum tersimpan. Salin dari kotak ini sebelum meninggalkan halaman.
+				<textarea readonly rows="8" value={[form.title, form.excerpt, form.body].filter(Boolean).join('\n\n')}></textarea>
+			</label>
+		{/if}
+	{/if}
 	{#if data.roleError}
-		<p>Tabel editor artikel belum bisa dibaca. Periksa migrasi 0004 sudah dijalankan.</p>
-	{:else if !data.isAdmin}
+		<p>Tabel editor artikel tidak bisa dibaca. Coba lagi sebentar lagi. Bila aplikasi baru dipasang, periksa migrasi 0004 dan 0005 sudah dijalankan.</p>
+	{:else if data.signedIn && !data.isAdmin}
 		<p>
 			Akunmu belum admin. Minta pemilik situs menaikkan peranmu di tabel
-			<code>article_editors</code>, atau jalankan SQL promosi admin di migrasi 0004.
+			<code>article_editors</code>, atau jalankan SQL "First admin" di README.
 		</p>
-	{:else}
-		{#if data.notice}<p role="status">{data.notice}</p>{/if}
-		{#if form?.message && form.id && !data.articles.some((a) => a.id === form.id)}
-			<p role="alert">{form.message} Salin tulisanmu dari kotak ini sebelum meninggalkan halaman.</p>
-			<textarea readonly rows="8">{form.title}\n\n{form.body}</textarea>
-		{/if}
+	{:else if !data.signedIn && !data.authError}
+		<p><a href="/login" target="_blank">Masuk lagi di tab baru</a></p>
+	{:else if data.isAdmin}
+		{#if notice}<p role="status">{notice}</p>{/if}
 		{#if data.loadFailed}<p role="alert">Daftar artikel tidak bisa dimuat sekarang.</p>{/if}
-		<form method="POST" action="?/save" class="editor">
+		<form method="POST" action="?/save" class="editor" autocomplete="off">
 			<h2>Artikel baru</h2>
-			{#if form?.message && !form.id}<p role="alert">{form.message}</p>{/if}
-			<label>Judul <input name="title" required maxlength="200" value={!form?.id ? (form?.title ?? '') : ''} /></label>
-			<label>Ringkasan <input name="excerpt" maxlength="500" value={!form?.id ? (form?.excerpt ?? '') : ''} /></label>
-			<label>Slug (kosong = dari judul) <input name="slug" maxlength="80" value={!form?.id ? (form?.slug ?? '') : ''} /></label>
-			<label>Isi <textarea name="body" rows="8" maxlength="50000">{!form?.id ? (form?.body ?? '') : ''}</textarea></label>
+			{#if form?.message && !form.id && !noForm}<p role="alert">{form.message}</p>{/if}
+			<label>Judul <input name="title" required maxlength="200" defaultValue={!form?.id ? (form?.title ?? '') : ''} /></label>
+			<label>Ringkasan <input name="excerpt" defaultValue={!form?.id ? (form?.excerpt ?? '') : ''} /></label>
+			<label>Slug (kosong = dari judul) <input name="slug" maxlength="80" defaultValue={!form?.id ? (form?.slug ?? '') : ''} /></label>
+			<label>Isi <textarea name="body" rows="8" bind:value={() => typed[''] ?? (form?.id ? '' : (form?.body ?? '')), (v) => (typed[''] = v)}></textarea></label>
 			<label>
 				Status
-				<select name="status" value={!form?.id ? (form?.status ?? 'draft') : 'draft'}>
+				<select name="status" defaultValue={!form?.id ? (form?.status ?? 'draft') : 'draft'}>
 					<option value="draft">Draft</option>
 					<option value="published">Terbit</option>
 				</select>
@@ -54,7 +58,7 @@
 		<ul class="list">
 			{#each data.articles as article (article.id)}
 				<li>
-					<form method="POST" action="?/save#artikel-{article.id}" class="editor" id="artikel-{article.id}" aria-label="Sunting {article.title}">
+					<form method="POST" action="?/save#artikel-{article.id}" class="editor" autocomplete="off" id="artikel-{article.id}" aria-label="Sunting {article.title}">
 						{#if form?.message && form.id === article.id}<p role="alert">{form.message}</p>{/if}
 						<input type="hidden" name="id" value={article.id} />
 						<p class="meta">
@@ -63,15 +67,17 @@
 								· <a href="/artikel/{article.slug}">/artikel/{article.slug}</a>
 							{/if}
 						</p>
-						<label>Judul <input name="title" required maxlength="200" value={form?.id === article.id ? form.title : article.title} /></label>
-						<label>Ringkasan <input name="excerpt" maxlength="500" value={form?.id === article.id ? form.excerpt : article.excerpt} /></label>
+						<label>Judul <input name="title" required maxlength="200" defaultValue={form?.id === article.id ? form.title : article.title} /></label>
+						<label>Ringkasan <input name="excerpt" defaultValue={form?.id === article.id ? form.excerpt : article.excerpt} /></label>
 						{#if article.status === 'draft' && !article.published_at}
-							<label>Slug <input name="slug" maxlength="80" value={form?.id === article.id ? form.slug : article.slug} /></label>
+							<label>Slug <input name="slug" maxlength="80" defaultValue={form?.id === article.id ? form.slug : article.slug} /></label>
+						{:else if article.status === 'draft'}
+							<p class="meta">Alamat /artikel/{article.slug} tetap, karena artikel ini pernah terbit.</p>
 						{/if}
-						<label>Isi <textarea name="body" rows="6" maxlength="50000">{form?.id === article.id ? form.body : article.body}</textarea></label>
+						<label>Isi <textarea name="body" rows="6" bind:value={() => typed[article.id] ?? (form?.id === article.id ? form.body : article.body), (v) => (typed[article.id] = v)}></textarea></label>
 						<label>
 							Status
-							<select name="status" value={form?.id === article.id ? form.status : article.status}>
+							<select name="status" defaultValue={form?.id === article.id ? form.status : article.status}>
 								<option value="draft">Draft</option>
 								<option value="published">Terbit</option>
 							</select>
@@ -84,7 +90,7 @@
 					</form>
 				</li>
 			{:else}
-				<li><p>Belum ada artikel.</p></li>
+				{#if !data.loadFailed}<li><p>Belum ada artikel.</p></li>{/if}
 			{/each}
 		</ul>
 	{/if}
