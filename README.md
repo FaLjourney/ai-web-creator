@@ -13,7 +13,11 @@ practice. The lessons are kept; the architecture is not. See
 - **One skill** (`skills/web-creator/SKILL.md`) owns the whole flow:
   brief → material → direction → build → visual check → preview → verdict.
   Detail lives in `references/`, loaded only when its stage arrives, so
-  there is no skill-selection gamble between overlapping stages.
+  there is no skill-selection gamble between overlapping stages. App
+  scope (accounts, data, booking, admin, CMS, checkout) additionally
+  writes a lean one-page PRD before building — roles, data model,
+  business rules, acceptance criteria — per `references/prd.md`;
+  plain marketing/tool pages skip it.
 - **Hard gates, not just instructions**: material before design, seen
   before claimed, preview before production, facts only, evidence in the
   report. `scripts/check-plugin.mjs` validates the plugin itself; project
@@ -58,3 +62,5 @@ starter and scripts are referenced relative to the skill.
 
 AGPL-3.0-only, see [LICENSE](LICENSE). Websites you build with this plugin
 are yours; the licence covers the plugin itself, not your output.
+
+The plugin itself is AGPL-3.0. The starter templates under `templates/` are MIT (see `templates/LICENSE`), so sites built from them carry no copyleft obligation.

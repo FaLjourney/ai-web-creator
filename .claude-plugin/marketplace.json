@@ -1,0 +1,13 @@
+{
+  "name": "ai-web-creator",
+  "owner": {
+    "name": "FaLjourney"
+  },
+  "plugins": [
+    {
+      "name": "ai-web-creator",
+      "source": "./",
+      "description": "Build a website from brief to deploy: material first, one core skill, guard scripts, neutral starters."
+    }
+  ]
+}

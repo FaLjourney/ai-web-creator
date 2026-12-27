@@ -62,3 +62,15 @@ to the material or the brief is rejected.
 
 Show the material to the user (or, in autonomous-preview mode, present it
 in the run log and continue). Design starts after this, never before.
+
+## When no image generator is available
+
+Do not stall and do not substitute a costume. In order: (1) ask the user
+for real photos or permission to use licensed stock of the specific
+subject; (2) if neither exists, build from the subject's own artefacts
+that can be made without photography — its documents, maps, diagrams,
+typography, measurements, or a working tool surface; (3) state plainly
+in the report that photographic material is missing and the design is
+artefact-led, so the user can supply photos later without a redesign.
+Never generate a fake photo substitute with gradients or stock of a
+different subject.

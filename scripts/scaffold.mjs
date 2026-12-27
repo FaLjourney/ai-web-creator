@@ -31,7 +31,8 @@ const replacements = {
 		if (e.isDirectory()) walk(p);
 		else {
 			let text = readFileSync(p, 'utf8');
-			for (const [k, v] of Object.entries(replacements)) text = text.replaceAll(k, v);
+			for (const [k, v] of Object.entries(replacements))
+				text = text.replaceAll(k, v.replaceAll('\\', '\\\\').replaceAll("'", "\\'"));
 			writeFileSync(p, text);
 		}
 	}
